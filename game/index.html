@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VANISHING VAULT: Bounty Heist — 5-Room Escape Room, Bank Aurelian 1987</title>
+<link rel="stylesheet" href="css/hud.css">
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.min.js"}}
+</script>
+</head>
+<body>
+<canvas id="scene3d"></canvas>
+<div id="vignette"></div>
+<div id="alarmFlash"></div>
+
+<div id="hudTimer" class="plate hudTL">
+  <div class="plateLabel">TIME LEFT</div>
+  <div id="timerValue">10:00</div>
+  <div class="plateLabel">ALARM <span id="alarmState">· quiet</span></div>
+  <div id="alarmTrack"><div id="alarmFill"></div></div>
+  <div id="alarmPct">0% — undetected</div>
+</div>
+
+<div id="hudRoom" class="plate hudTC">
+  <div id="gameTitle">VANISHING VAULT</div>
+  <div id="roomBanner">ROOM 1/5 · BANK LOBBY · BANK AURELIAN 1987</div>
+</div>
+
+<div id="hudLoot" class="plate hudTR">
+  <div class="plateLabel right">LOOT SECURED</div>
+  <div id="lootValue">$0</div>
+  <div id="bountyTarget">Bounty target $75,000</div>
+  <div id="rankLine">RANK: ROOKIE HUNTER</div>
+</div>
+
+<div id="hudInventory" class="plate hudBL">
+  <div class="plateLabel">INVENTORY — CLICK TO EXAMINE</div>
+  <div id="inventorySlots"></div>
+</div>
+
+<div id="promptBar" class="plate hidden"><span id="promptKey">CLICK</span><span id="promptText">Examine</span></div>
+
+<div id="hudActions" class="plate hudBR">
+  <button id="btnHint" class="actionBtn" data-testid="btn-hint"><span class="abTitle">💡 HINT</span><span class="abSub" id="hintSub">locked — explore first</span></button>
+  <button id="btnNotes" class="actionBtn" data-testid="btn-notes"><span class="abTitle">🗒 NOTES</span><span class="abSub">docs · map · log</span></button>
+  <button id="btnBounty" class="actionBtn" data-testid="btn-bounty"><span class="abTitle">🎯 BOUNTY</span><span class="abSub">contracts · bonuses</span></button>
+  <button id="btnPause" class="actionBtn slim" data-testid="btn-pause"><span class="abTitle">❚❚</span><span class="abSub">pause</span></button>
+</div>
+
+<div id="hoverLabel" class="hidden"></div>
+<div id="toast" class="hidden"></div>
+<div id="objectiveBar" class="plate hidden"><span class="objTag">OBJECTIVE</span><span id="objectiveText"></span></div>
+
+<div id="modalWrap" class="hidden">
+  <div id="modalPlate" class="plate">
+    <div id="modalHead"><span id="modalTitle">PANEL</span><button id="modalClose" data-testid="modal-close">✕</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div id="menuScreen" class="screen">
+  <div class="menuPlate plate">
+    <div class="menuKicker">RAVENPORT · 1987 · THE BROKER HAS A CONTRACT FOR YOU</div>
+    <h1 id="menuTitle">VANISHING<br>VAULT</h1>
+    <div class="menuSub">BOUNTY HEIST — A 5-ROOM ESCAPE ROOM</div>
+    <p class="menuStory">The Aurelian Bank vault empties itself at dawn — unless you empty it first.
+    Five locked rooms. One alarm that never sleeps. Every clue is hidden in plain sight.</p>
+    <div class="menuRooms">
+      <span>1 LOBBY</span><span>2 ARCHIVE</span><span>3 SENSOR HALL</span><span>4 COMBINATION</span><span>5 THE VAULT</span>
+    </div>
+    <div class="menuBtns">
+      <button id="btnStart" class="bigBtn gold" data-testid="btn-start">▶ &nbsp;START THE HEIST</button>
+      <button id="btnHow" class="bigBtn" data-testid="btn-how">HOW TO PLAY</button>
+      <button id="btnSettings" class="bigBtn" data-testid="btn-settings">SETTINGS</button>
+    </div>
+    <div class="menuFoot">
+      <span id="bestLine">Best haul: —</span>
+      <span class="diffPick">Difficulty:
+        <button class="diffBtn" data-diff="easy" data-testid="diff-easy">EASY</button>
+        <button class="diffBtn sel" data-diff="normal" data-testid="diff-normal">NORMAL</button>
+        <button class="diffBtn" data-diff="hard" data-testid="diff-hard">HARD</button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<div id="pauseScreen" class="screen hidden">
+  <div class="menuPlate plate narrow">
+    <h2 class="screenTitle">PAUSED</h2>
+    <p class="menuStory">The alarm holds its breath…</p>
+    <div class="menuBtns">
+      <button id="btnResume" class="bigBtn gold" data-testid="btn-resume">RESUME</button>
+      <button id="btnPauseHow" class="bigBtn" data-testid="btn-pause-how">HOW TO PLAY</button>
+      <button id="btnPauseSettings" class="bigBtn" data-testid="btn-pause-settings">SETTINGS</button>
+      <button id="btnRestart" class="bigBtn" data-testid="btn-restart">RESTART HEIST</button>
+      <button id="btnQuitMenu" class="bigBtn" data-testid="btn-quit">QUIT TO MENU</button>
+    </div>
+  </div>
+</div>
+
+<div id="helpScreen" class="screen hidden">
+  <div class="menuPlate plate">
+    <h2 class="screenTitle">HOW TO PLAY</h2>
+    <div class="helpGrid">
+      <div><b>🔍 EXPLORE</b><p>Click glowing brass rings to examine objects. Clues hide in plain sight — clocks, ledgers, documents.</p></div>
+      <div><b>🔑 CHAIN THE CLUES</b><p>Each room's answer is found inside it, and each room hands you the key, card or number the next one needs.</p></div>
+      <div><b>🚨 ALARM 0–100%</b><p>Wrong codes, tripped lasers and wasted time raise the alarm. At 100% the run is over.</p></div>
+      <div><b>💡 HINTS</b><p>Hints unlock after ~30s stuck or 2 mistakes in a room. Three tiers: nudge, direction, answer. Each costs bonus.</p></div>
+      <div><b>🎒 INVENTORY</b><p>Six slots. Click any item to examine it — keys and ledgers carry numbers you will need later.</p></div>
+      <div><b>🎯 BOUNTY BOARD</b><p>Side contracts (ghost run, collector, speed…) pay bonuses on top of the loot. Rank climbs Rookie → Legend.</p></div>
+    </div>
+    <div class="menuBtns"><button id="btnHelpBack" class="bigBtn gold" data-testid="btn-help-back">BACK</button></div>
+  </div>
+</div>
+
+<div id="settingsScreen" class="screen hidden">
+  <div class="menuPlate plate narrow">
+    <h2 class="screenTitle">SETTINGS</h2>
+    <div class="setRow"><span>Graphics quality</span>
+      <span><button class="setBtn" data-q="low" data-testid="q-low">LOW</button>
+      <button class="setBtn sel" data-q="high" data-testid="q-high">HIGH</button></span></div>
+    <div class="setRow"><span>Sound</span>
+      <span><button class="setBtn sel" data-snd="on" data-testid="snd-on">ON</button>
+      <button class="setBtn" data-snd="off" data-testid="snd-off">OFF</button></span></div>
+    <div class="setRow"><span>Difficulty</span>
+      <span><button class="setBtn" data-diff="easy" data-testid="sdiff-easy">EASY</button>
+      <button class="setBtn sel" data-diff="normal" data-testid="sdiff-normal">NORMAL</button>
+      <button class="setBtn" data-diff="hard" data-testid="sdiff-hard">HARD</button></span></div>
+    <p class="menuStory small">Easy: 14:00, gentle alarm, hints after 15s. Normal: 10:00. Hard: 7:00, harsh alarm, hints after 45s, +25% loot bonus.</p>
+    <div class="menuBtns"><button id="btnSettingsBack" class="bigBtn gold" data-testid="btn-settings-back">BACK</button></div>
+  </div>
+</div>
+
+<div id="overScreen" class="screen hidden">
+  <div class="menuPlate plate narrow danger">
+    <h2 class="screenTitle red">🚨 ALARM TRIPPED</h2>
+    <p class="menuStory" id="overText">Sirens flood Ravenport. The Broker burns your contract.</p>
+    <div id="overStats" class="statBox"></div>
+    <div class="menuBtns">
+      <button id="btnRetry" class="bigBtn gold" data-testid="btn-retry">TRY AGAIN</button>
+      <button id="btnOverMenu" class="bigBtn" data-testid="btn-over-menu">MENU</button>
+    </div>
+  </div>
+</div>
+
+<div id="victoryScreen" class="screen hidden">
+  <div class="menuPlate plate">
+    <div class="menuKicker">THE BROKER PAYS IN FULL</div>
+    <h2 class="screenTitle gold">🏆 VAULT EMPTIED</h2>
+    <div id="victoryStats" class="statBox"></div>
+    <div id="victoryAch" class="achRow"></div>
+    <div class="menuBtns row">
+      <button id="btnAgain" class="bigBtn gold" data-testid="btn-again">HEIST AGAIN</button>
+      <button id="btnVictoryMenu" class="bigBtn" data-testid="btn-victory-menu">MENU</button>
+    </div>
+  </div>
+</div>
+
+<div id="fadeBlack"></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

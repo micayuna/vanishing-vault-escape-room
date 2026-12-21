@@ -1,0 +1,471 @@
+// VANISHING VAULT — reusable 3D prop builders (Three.js, realistic PBR-ish
+// materials, no cartoon): the great steel vault door with brass wheel, the
+
+import * as THREE from 'three';
+import * as TX from './textures.js';
+
+export const MAT = {
+  steel:   new THREE.MeshStandardMaterial({ color: 0x4a4d52, metalness: 0.92, roughness: 0.34 }),
+  steelDark: new THREE.MeshStandardMaterial({ color: 0x2b2d31, metalness: 0.9, roughness: 0.42 }),
+  ironBlack: new THREE.MeshStandardMaterial({ color: 0x1d1a17, metalness: 0.75, roughness: 0.5 }),
+  brass:   new THREE.MeshStandardMaterial({ color: 0xc9962e, metalness: 1.0, roughness: 0.28 }),
+  brassOld: new THREE.MeshStandardMaterial({ color: 0x9a742f, metalness: 1.0, roughness: 0.42 }),
+  gold:    new THREE.MeshStandardMaterial({ color: 0xf2c14e, metalness: 1.0, roughness: 0.2, emissive: 0x3a2400 }),
+  marble:  new THREE.MeshStandardMaterial({ color: 0xbfae8e, metalness: 0.05, roughness: 0.32 }),
+  marbleDark: new THREE.MeshStandardMaterial({ color: 0x8a7a5f, metalness: 0.05, roughness: 0.4 }),
+  redLamp: new THREE.MeshStandardMaterial({ color: 0x8c1f12, emissive: 0xff2a14, emissiveIntensity: 0.4, roughness: 0.35 }),
+  greenLamp: new THREE.MeshStandardMaterial({ color: 0x1e5c2a, emissive: 0x2aff5a, emissiveIntensity: 0.25, roughness: 0.35 }),
+  glass:   new THREE.MeshPhysicalMaterial({ color: 0xbfe0e8, metalness: 0, roughness: 0.08, transparent: true, opacity: 0.28 }),
+  diamond: new THREE.MeshPhysicalMaterial({ color: 0xcfeaff, metalness: 0, roughness: 0.05, emissive: 0x2a4a66, transparent: true, opacity: 0.92 }),
+  paper:   new THREE.MeshStandardMaterial({ color: 0xefe3c2, roughness: 0.9 }),
+  leather: new THREE.MeshStandardMaterial({ color: 0x5c2e1e, roughness: 0.75 }),
+  velvet:  new THREE.MeshStandardMaterial({ color: 0x4e1420, roughness: 0.95 }),
+};
+let woodMat = null, woodDarkMat = null;
+export function woodMaterial() {
+  if (!woodMat) woodMat = new THREE.MeshStandardMaterial({ map: TX.woodTexture(), roughness: 0.62, metalness: 0.05 });
+  return woodMat;
+}
+export function woodDarkMaterial() {
+  if (!woodDarkMat) woodDarkMat = new THREE.MeshStandardMaterial({ map: TX.woodTexture('#402a14', '#241708'), roughness: 0.7 });
+  return woodDarkMat;
+}
+
+export function box(w, h, d, mat, x = 0, y = 0, z = 0, shadow = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = shadow; m.receiveShadow = true;
+  return m;
+}
+export function cyl(rt, rb, h, mat, x = 0, y = 0, z = 0, seg = 24) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+export function torus(r, tube, mat, x = 0, y = 0, z = 0, arc = Math.PI * 2) {
+  const m = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 14, 40, arc), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  return m;
+}
+
+// ---- the money sack: sagging lathe body, tied rope neck with knot,
+// banknotes fanning out of the mouth, huge painted $. Reads instantly. ----
+let sackTex = null, noteTex = null;
+export function buildMoneySack(scale = 1) {
+  if (!sackTex) sackTex = TX.moneySackTexture();
+  if (!noteTex) noteTex = TX.banknoteTexture();
+  const g = new THREE.Group();
+  const pts = [];
+  const profile = [[0.02, 0], [0.34, 0.02], [0.47, 0.14], [0.52, 0.34], [0.5, 0.55],
+                   [0.42, 0.74], [0.27, 0.88], [0.2, 0.97], [0.23, 1.06], [0.17, 1.13]];
+  profile.forEach(p => pts.push(new THREE.Vector2(p[0], p[1])));
+  const body = new THREE.Mesh(
+    new THREE.LatheGeometry(pts, 28),
+    new THREE.MeshStandardMaterial({ map: sackTex, roughness: 0.94, bumpMap: sackTex, bumpScale: 0.6 }));
+  body.castShadow = true; body.receiveShadow = true;
+  body.rotation.y = Math.PI / 2; // painted $ faces +z (the camera)
+  g.add(body);
+  const rope = torus(0.205, 0.035, new THREE.MeshStandardMaterial({ color: 0x8a6a42, roughness: 1 }), 0, 0.99, 0);
+  rope.rotation.x = Math.PI / 2;
+  g.add(rope);
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), rope.material);
+  knot.position.set(0.2, 0.97, 0.08); knot.scale.set(1.3, 0.8, 0.8); knot.castShadow = true;
+  g.add(knot);
+  const tail = cyl(0.022, 0.03, 0.3, rope.material, 0.27, 0.82, 0.1, 8);
+  tail.rotation.z = 0.5; g.add(tail);
+  // banknotes spilling from the mouth
+  const noteMat = new THREE.MeshStandardMaterial({ map: noteTex, roughness: 0.85, side: THREE.DoubleSide });
+  for (let i = 0; i < 7; i++) {
+    const note = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.22), noteMat);
+    const a = i / 7 * Math.PI * 2;
+    note.position.set(Math.cos(a) * 0.09, 1.16 + (i % 3) * 0.03, Math.sin(a) * 0.09);
+    note.rotation.set(-0.7 + (i % 3) * 0.22, a, 0.25);
+    note.castShadow = true;
+    g.add(note);
+  }
+  const bundle = box(0.3, 0.09, 0.16, noteMat, 0, 1.13, 0);
+  bundle.rotation.y = 0.5; g.add(bundle);
+  g.scale.setScalar(scale);
+  return g;
+}
+
+export function buildGoldBarStack(rows = 3) {
+  const g = new THREE.Group();
+  for (let r = 0; r < rows; r++) {
+    const n = rows - r;
+    for (let i = 0; i < n; i++) {
+      const bar = box(0.42, 0.11, 0.2, MAT.gold, (i - (n - 1) / 2) * 0.46, 0.06 + r * 0.115, 0);
+      bar.rotation.y = (r % 2) * 0.12 - 0.06;
+      g.add(bar);
+    }
+  }
+  return g;
+}
+
+export function buildDiamondCluster() {
+  const g = new THREE.Group();
+  const cushion = box(0.62, 0.1, 0.44, MAT.velvet, 0, 0.05, 0);
+  g.add(cushion);
+  [[-0.16, 0.16], [0.02, 0.22], [0.18, 0.15], [-0.05, 0.13]].forEach((p, i) => {
+    const d = new THREE.Mesh(new THREE.OctahedronGeometry(p[1] * 0.62), MAT.diamond);
+    d.position.set(p[0], 0.1 + p[1] * 0.5, (i % 2 ? 0.09 : -0.08));
+    d.scale.y = 1.45; d.castShadow = true;
+    g.add(d);
+  });
+  return g;
+}
+
+export function buildCoinPile() {
+  const g = new THREE.Group();
+  for (let i = 0; i < 26; i++) {
+    const c = cyl(0.055, 0.055, 0.016, MAT.gold, (Math.random() - 0.5) * 0.55, 0.02 + Math.random() * 0.09, (Math.random() - 0.5) * 0.4, 14);
+    c.rotation.set((Math.random() - 0.5) * 0.5, 0, (Math.random() - 0.5) * 0.5);
+    g.add(c);
+  }
+  return g;
+}
+export function buildVaultDoor() {
+  const hinge = new THREE.Group();
+  const door = new THREE.Group();
+  door.position.x = 1.55; // door centre offset from hinge line
+  const slab = cyl(1.55, 1.55, 0.34, MAT.steelDark, 0, 0, 0, 48);
+  slab.rotation.x = Math.PI / 2;
+  door.add(slab);
+  const face = cyl(1.38, 1.38, 0.1, MAT.steel, 0, 0, 0.16, 48);
+  face.rotation.x = Math.PI / 2;
+  door.add(face);
+  const ring1 = torus(1.24, 0.055, MAT.brassOld, 0, 0, 0.22);
+  const ring2 = torus(0.86, 0.045, MAT.brass, 0, 0, 0.23);
+  door.add(ring1, ring2);
+  for (let i = 0; i < 12; i++) { // locking bolts around the rim
+    const a = i / 12 * Math.PI * 2;
+    const bolt = cyl(0.075, 0.075, 0.16, MAT.brass, Math.cos(a) * 1.42, Math.sin(a) * 1.42, 0.14, 12);
+    bolt.rotation.x = Math.PI / 2;
+    door.add(bolt);
+  }
+  // brass combination wheel with spokes
+  const wheel = new THREE.Group();
+  wheel.position.set(0, 0, 0.34);
+  wheel.add(torus(0.52, 0.05, MAT.brass));
+  for (let i = 0; i < 6; i++) {
+    const spoke = cyl(0.032, 0.032, 0.98, MAT.brass, 0, 0, 0, 10);
+    spoke.rotation.z = i * Math.PI / 3;
+    wheel.add(spoke);
+    const a = i * Math.PI / 3;
+    const grip = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 10), MAT.woodDark ?? woodDarkMaterial());
+    grip.position.set(Math.cos(a + Math.PI / 2) * 0.52, Math.sin(a + Math.PI / 2) * 0.52, 0.05);
+    grip.castShadow = true;
+    wheel.add(grip);
+  }
+  const hub = cyl(0.14, 0.14, 0.16, MAT.steelDark, 0, 0, 0.02, 20);
+  hub.rotation.x = Math.PI / 2;
+  wheel.add(hub);
+  door.add(wheel);
+  // small pressure gauge, upper right of the door
+  const gauge = new THREE.Group();
+  gauge.position.set(0.78, 0.72, 0.26);
+  const gBody = cyl(0.24, 0.24, 0.09, MAT.brass, 0, 0, 0, 28);
+  gBody.rotation.x = Math.PI / 2;
+  gauge.add(gBody);
+  const gFace = new THREE.Mesh(new THREE.CircleGeometry(0.2, 28),
+    new THREE.MeshStandardMaterial({ map: TX.stoppedClockTexture(), roughness: 0.5 }));
+  gFace.position.z = 0.05;
+  gauge.add(gFace);
+  door.add(gauge);
+  // two keyholes: brass left, steel right — keys slot in here
+  const keyhole = (x, mat) => {
+    const k = new THREE.Group(); k.position.set(x, -0.78, 0.24);
+    const plate = cyl(0.17, 0.17, 0.06, mat, 0, 0, 0, 24);
+    plate.rotation.x = Math.PI / 2; k.add(plate);
+    const hole = cyl(0.055, 0.055, 0.08, MAT.ironBlack, 0, 0.02, 0.01, 14);
+    hole.rotation.x = Math.PI / 2; k.add(hole);
+    k.add(box(0.05, 0.13, 0.05, MAT.ironBlack, 0, -0.07, 0.02));
+    return k;
+  };
+  door.add(keyhole(-0.62, MAT.brass), keyhole(0.62, MAT.steel));
+  // hinge barrels on the left edge
+  [-0.9, 0, 0.9].forEach(y => {
+    const hb = cyl(0.11, 0.11, 0.52, MAT.steel, -1.55, y, 0, 14);
+    door.add(hb);
+  });
+  hinge.add(door);
+  hinge.userData = { door, wheel };
+  return hinge;
+}
+
+export function buildKey(mat) {
+  const g = new THREE.Group();
+  const bow = torus(0.11, 0.028, mat, 0, 0.16, 0);
+  g.add(bow);
+  g.add(cyl(0.03, 0.03, 0.3, mat, 0, -0.05, 0, 12));
+  g.add(box(0.09, 0.05, 0.035, mat, 0.055, -0.16, 0));
+  g.add(box(0.07, 0.045, 0.035, mat, 0.045, -0.24, 0));
+  const collar = cyl(0.05, 0.05, 0.05, mat, 0, 0.05, 0, 12);
+  g.add(collar);
+  return g;
+}
+
+export function buildWallClock() {
+  const g = new THREE.Group();
+  const rim = cyl(0.52, 0.52, 0.09, woodDarkMaterial(), 0, 0, 0, 36);
+  rim.rotation.x = Math.PI / 2; g.add(rim);
+  const ring = torus(0.5, 0.035, MAT.brass, 0, 0, 0.045); g.add(ring);
+  const face = new THREE.Mesh(new THREE.CircleGeometry(0.48, 36),
+    new THREE.MeshStandardMaterial({ map: TX.stoppedClockTexture(), roughness: 0.55 }));
+  face.position.z = 0.05; g.add(face);
+  const glass = new THREE.Mesh(new THREE.CircleGeometry(0.48, 36), MAT.glass);
+  glass.position.z = 0.075; g.add(glass);
+  return g;
+}
+
+export function buildKeypadPedestal() {
+  const g = new THREE.Group();
+  g.add(box(0.52, 1.05, 0.42, MAT.steelDark, 0, 0.52, 0));
+  g.add(box(0.62, 0.08, 0.52, MAT.ironBlack, 0, 0.04, 0));
+  const head = box(0.5, 0.72, 0.12, MAT.ironBlack, 0, 1.32, 0.06);
+  head.rotation.x = -0.32; g.add(head);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.66),
+    new THREE.MeshStandardMaterial({ map: TX.keypadFaceTexture(), emissive: 0x223311, emissiveIntensity: 0.35, roughness: 0.4 }));
+  face.position.set(0, 1.335, 0.125); face.rotation.x = -0.32;
+  g.add(face);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), MAT.redLamp.clone());
+  lamp.position.set(0.19, 1.62, 0.1); g.add(lamp);
+  g.userData.lamp = lamp;
+  return g;
+}
+
+export function buildDesk(w = 2.6) {
+  const g = new THREE.Group();
+  const top = box(w, 0.09, 1.05, woodMaterial(), 0, 0.92, 0); g.add(top);
+  g.add(box(w - 0.2, 0.1, 0.9, woodDarkMaterial(), 0, 0.82, 0));
+  [-1, 1].forEach(s => {
+    g.add(box(0.62, 0.8, 0.92, woodDarkMaterial(), s * (w / 2 - 0.36), 0.42, 0));
+    for (let i = 0; i < 3; i++) {
+      g.add(box(0.52, 0.19, 0.03, woodMaterial(), s * (w / 2 - 0.36), 0.68 - i * 0.25, 0.475));
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), MAT.brass);
+      knob.position.set(s * (w / 2 - 0.36), 0.68 - i * 0.25, 0.51); g.add(knob);
+    }
+  });
+  return g;
+}
+
+export function buildBookshelf(w = 2.2, h = 3.1) {
+  const g = new THREE.Group();
+  const spineTex = TX.bookSpinesTexture();
+  g.add(box(0.08, h, 0.42, woodDarkMaterial(), -w / 2, h / 2, 0));
+  g.add(box(0.08, h, 0.42, woodDarkMaterial(), w / 2, h / 2, 0));
+  g.add(box(w + 0.12, 0.1, 0.46, woodDarkMaterial(), 0, h + 0.03, 0));
+  g.add(box(w, h, 0.04, woodDarkMaterial(), 0, h / 2, -0.2));
+  for (let i = 0; i < 4; i++) {
+    const y = 0.28 + i * (h - 0.5) / 4;
+    g.add(box(w, 0.06, 0.42, woodMaterial(), 0, y, 0));
+    const books = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.14, (h - 0.5) / 4 - 0.08),
+      new THREE.MeshStandardMaterial({ map: spineTex, roughness: 0.85 }));
+    books.position.set(0, y + ((h - 0.5) / 4) / 2 + 0.02, 0.16);
+    g.add(books);
+  }
+  return g;
+}
+
+export function buildColumn(h = 4.6) {
+  const g = new THREE.Group();
+  g.add(box(0.78, 0.32, 0.78, MAT.marbleDark, 0, 0.16, 0));
+  const shaft = cyl(0.3, 0.34, h - 0.8, MAT.marble, 0, h / 2, 0, 20);
+  g.add(shaft);
+  const bandLow = torus(0.35, 0.035, MAT.brassOld, 0, 0.62, 0);
+  bandLow.rotation.x = Math.PI / 2; g.add(bandLow);
+  g.add(box(0.8, 0.3, 0.8, MAT.marbleDark, 0, h - 0.15, 0));
+  g.add(torus(0.36, 0.045, MAT.brass, 0, h - 0.42, 0)).children;
+  g.children[g.children.length - 1].rotation.x = Math.PI / 2;
+  return g;
+}
+
+export function buildAlarmLamp() {
+  const g = new THREE.Group();
+  g.add(box(0.3, 0.1, 0.16, MAT.ironBlack, 0, 0.16, 0));
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.15, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), MAT.redLamp.clone());
+  dome.position.y = 0.02; dome.rotation.x = Math.PI; dome.castShadow = true;
+  g.add(dome);
+  g.add(cyl(0.16, 0.18, 0.07, MAT.steelDark, 0, 0.05, 0, 18));
+  g.userData.dome = dome;
+  return g;
+}
+
+export function buildWallSconce() {
+  const g = new THREE.Group();
+  g.add(box(0.1, 0.42, 0.08, MAT.brassOld, 0, 0, 0));
+  const arm = cyl(0.025, 0.025, 0.34, MAT.brass, 0, 0.12, 0.17, 8);
+  arm.rotation.x = Math.PI / 2.4; g.add(arm);
+  const shade = cyl(0.09, 0.17, 0.2, new THREE.MeshStandardMaterial({
+    color: 0xf2dcae, emissive: 0xffb84d, emissiveIntensity: 0.85, roughness: 0.6, side: THREE.DoubleSide,
+  }), 0, 0.24, 0.3, 16);
+  g.add(shade);
+  return g;
+}
+
+export function buildLaserEmitter() {
+  const g = new THREE.Group();
+  g.add(box(0.24, 0.34, 0.2, MAT.steelDark, 0, 0, 0));
+  const eye = cyl(0.055, 0.07, 0.1, MAT.ironBlack, 0, 0.05, 0.12, 14);
+  eye.rotation.x = Math.PI / 2; g.add(eye);
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(0.04, 14),
+    new THREE.MeshStandardMaterial({ color: 0x330000, emissive: 0xff2010, emissiveIntensity: 2.2 }));
+  lens.position.set(0, 0.05, 0.175); g.add(lens);
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), MAT.redLamp.clone());
+  led.position.set(0.07, -0.1, 0.11); g.add(led);
+  g.userData = { lens, led };
+  return g;
+}
+
+export function buildLaserBeam(from, to, color = 0xff2a18) {
+  const dir = new THREE.Vector3().subVectors(to, from);
+  const len = dir.length();
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false });
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, len, 8), mat);
+  beam.position.copy(from).addScaledVector(dir, 0.5);
+  beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+  const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, len, 8),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
+  glow.position.copy(beam.position); glow.quaternion.copy(beam.quaternion);
+  const g = new THREE.Group(); g.add(beam, glow);
+  g.userData = { beam, glow };
+  return g;
+}
+
+// Three-dial combination safe (room 4 centrepiece)
+export function buildDialSafe() {
+  const g = new THREE.Group();
+  g.add(box(2.5, 2.3, 0.9, MAT.steelDark, 0, 1.15, 0));
+  g.add(box(2.3, 2.1, 0.12, MAT.steel, 0, 1.15, 0.48));
+  g.add(box(2.62, 0.16, 1.0, MAT.ironBlack, 0, 0.08, 0));
+  const dials = [];
+  [-0.72, 0, 0.72].forEach((x, i) => {
+    const d = new THREE.Group(); d.position.set(x, 1.42, 0.56);
+    const disc = cyl(0.34, 0.34, 0.12, MAT.brass, 0, 0, 0, 32);
+    disc.rotation.x = Math.PI / 2; d.add(disc);
+    d.add(torus(0.34, 0.035, MAT.brass, 0, 0, 0.05));
+    for (let k = 0; k < 12; k++) {
+      const a = k / 12 * Math.PI * 2;
+      d.add(box(0.025, 0.09, 0.03, MAT.ironBlack, Math.cos(a) * 0.29, Math.sin(a) * 0.29, 0.07, false))
+        .children;
+      d.children[d.children.length - 1].rotation.z = a - Math.PI / 2;
+    }
+    const pointer = box(0.045, 0.3, 0.04, MAT.redLamp, 0, 0.13, 0.09, false);
+    d.add(pointer);
+    const hub = cyl(0.09, 0.09, 0.1, MAT.steelDark, 0, 0, 0.07, 16);
+    hub.rotation.x = Math.PI / 2; d.add(hub);
+    // crank socket below each dial
+    const sock = cyl(0.07, 0.07, 0.08, MAT.ironBlack, x, 0.78, 0.56, 12);
+    sock.rotation.x = Math.PI / 2; g.add(sock);
+    g.add(d); dials.push(d);
+  });
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.3),
+    new THREE.MeshStandardMaterial({ map: TX.crestPlaqueTexture(), roughness: 0.5 }));
+  plate.position.set(0, 2.12, 0.55); g.add(plate);
+  g.userData.dials = dials;
+  return g;
+}
+
+export function buildMirrorDial() {
+  const g = new THREE.Group();
+  g.add(cyl(0.3, 0.36, 0.18, MAT.steelDark, 0, 0.09, 0, 20));
+  g.add(cyl(0.05, 0.05, 1.15, MAT.steel, 0, 0.7, 0, 12));
+  const mirror = new THREE.Group(); mirror.position.y = 1.42;
+  const disc = cyl(0.42, 0.42, 0.05, MAT.brass, 0, 0, 0, 32);
+  disc.rotation.x = Math.PI / 2; mirror.add(disc);
+  const face = new THREE.Mesh(new THREE.CircleGeometry(0.38, 32),
+    new THREE.MeshStandardMaterial({ color: 0xeaf6fc, metalness: 0.9, roughness: 0.08, emissive: 0x39586e, emissiveIntensity: 0.7 }));
+  face.position.z = 0.03; mirror.add(face);
+  g.add(mirror);
+  const wheel = torus(0.2, 0.03, MAT.brass, 0, 0.62, 0.22);
+  g.add(wheel);
+  g.userData = { mirror, wheel };
+  return g;
+}
+
+export function buildLever() {
+  const g = new THREE.Group();
+  g.add(box(0.5, 0.9, 0.5, MAT.steelDark, 0, 0.45, 0));
+  g.add(box(0.62, 0.1, 0.62, MAT.ironBlack, 0, 0.05, 0));
+  const arm = new THREE.Group(); arm.position.set(0, 0.92, 0);
+  const rod = cyl(0.035, 0.035, 0.95, MAT.steel, 0, 0.42, 0, 12);
+  arm.add(rod);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12),
+    new THREE.MeshStandardMaterial({ color: 0xb02a18, roughness: 0.35, emissive: 0x330a05 }));
+  knob.position.y = 0.92; knob.castShadow = true;
+  arm.add(knob);
+  arm.rotation.z = -0.55;
+  g.add(arm);
+  const weight = cyl(0.19, 0.23, 0.34, MAT.ironBlack, 0.42, 0.17, 0, 16);
+  g.add(weight);
+  g.userData = { arm, weight };
+  return g;
+}
+
+export function buildCrate(s = 0.7) {
+  const g = new THREE.Group();
+  g.add(box(s, s, s, woodMaterial(), 0, s / 2, 0));
+  const e = s / 2 + 0.012;
+  [[0, e, e], [0, -e + s, e]].forEach(() => {});
+  g.add(box(s + 0.04, 0.09, 0.04, woodDarkMaterial(), 0, s - 0.06, e));
+  g.add(box(s + 0.04, 0.09, 0.04, woodDarkMaterial(), 0, 0.06, e));
+  g.add(box(0.09, s, 0.04, woodDarkMaterial(), -s / 2 + 0.05, s / 2, e));
+  g.add(box(0.09, s, 0.04, woodDarkMaterial(), s / 2 - 0.05, s / 2, e));
+  return g;
+}
+
+export function buildPlant() {
+  const g = new THREE.Group();
+  const pot = cyl(0.26, 0.19, 0.44, new THREE.MeshStandardMaterial({ color: 0x7a4a30, roughness: 0.85 }), 0, 0.22, 0, 16);
+  g.add(pot);
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x2e5c34, roughness: 0.8, side: THREE.DoubleSide });
+  for (let i = 0; i < 11; i++) {
+    const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.85, 6), leafMat);
+    const a = i / 11 * Math.PI * 2;
+    leaf.position.set(Math.cos(a) * 0.13, 0.78, Math.sin(a) * 0.13);
+    leaf.rotation.set(Math.sin(a) * 0.55, 0, Math.cos(a) * 0.55);
+    leaf.castShadow = true;
+    g.add(leaf);
+  }
+  return g;
+}
+
+export function buildDocumentStand(year, title) {
+  const g = new THREE.Group();
+  const doc = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.7),
+    new THREE.MeshStandardMaterial({ map: TX.documentTexture(year, title), roughness: 0.85, side: THREE.DoubleSide }));
+  doc.position.y = 0.36; doc.rotation.x = -0.28; doc.castShadow = true;
+  g.add(doc);
+  g.add(box(0.56, 0.05, 0.3, woodDarkMaterial(), 0, 0.03, 0.02));
+  const glowRing = torus(0.34, 0.012, new THREE.MeshBasicMaterial({ color: 0xffd968, transparent: true, opacity: 0 }),
+    0, 0.36, 0.06);
+  g.add(glowRing);
+  g.userData = { doc, glowRing };
+  return g;
+}
+
+export function buildOpenBook(texture) {
+  const g = new THREE.Group();
+  g.add(box(0.94, 0.07, 0.66, MAT.leather, 0, 0.035, 0));
+  const page = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 0.6),
+    new THREE.MeshStandardMaterial({ map: texture, roughness: 0.9 }));
+  page.rotation.x = -Math.PI / 2; page.rotation.z = Math.PI;
+  page.position.y = 0.075;
+  g.add(page);
+  const spine = cyl(0.035, 0.035, 0.62, MAT.leather, 0, 0.07, 0, 10);
+  spine.rotation.x = Math.PI / 2; g.add(spine);
+  return g;
+}
+
+// pulsing brass interaction ring shown at every hotspot
+export function buildHotspotRing() {
+  const m = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.018, 10, 32),
+    new THREE.MeshBasicMaterial({ color: 0xffd968, transparent: true, opacity: 0.9 }));
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffe9b0 }));
+  const g = new THREE.Group(); g.add(m, dot);
+  g.userData = { ring: m, dot };
+  return g;
+}
