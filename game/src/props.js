@@ -87,7 +87,7 @@ export function buildMoneySack(scale = 1) {
   }
   const bundle = box(0.3, 0.09, 0.16, noteMat, 0, 1.13, 0);
   bundle.rotation.y = 0.5; g.add(bundle);
-  g.scale.setScalar(scale);
+  g.scale.set(scale*1.14, scale*0.87, scale);
   return g;
 }
 

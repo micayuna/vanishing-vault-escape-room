@@ -56,13 +56,13 @@ export function woodTexture(base = '#5a3d22', dark = '#3c2812') {
 
 export function stoneWallTexture() {
   return canvasTex(512, 512, (g, w, h) => {
-    g.fillStyle = '#6b5a44'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#51493c'; g.fillRect(0, 0, w, h);
     const bh = 64, bw = 170;
     for (let row = 0; row < h / bh; row++) {
       const off = (row % 2) * bw / 2;
       for (let x = -1; x < w / bw + 1; x++) {
         const l = rnd(-14, 14);
-        g.fillStyle = `rgb(${118 + l},${98 + l},${74 + l})`;
+        g.fillStyle = `rgb(${104 + l},${95 + l},${80 + l})`;
         g.fillRect(x * bw + off + 3, row * bh + 3, bw - 6, bh - 6);
         g.fillStyle = 'rgba(255,235,200,0.10)';
         g.fillRect(x * bw + off + 3, row * bh + 3, bw - 6, 7);
@@ -77,7 +77,7 @@ export function stoneWallTexture() {
 
 export function panelWallTexture() {
   return canvasTex(512, 512, (g, w, h) => {
-    g.fillStyle = '#4a3a26'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#5d4a32'; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 500; i++) {
       g.fillStyle = `rgba(${Math.random() < 0.5 ? '255,225,170' : '20,12,4'},${rnd(0.02, 0.07)})`;
       g.fillRect(rnd(0, w), rnd(0, h), rnd(4, 40), rnd(2, 8));

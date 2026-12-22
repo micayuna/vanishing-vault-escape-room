@@ -30,7 +30,7 @@ scene.background = new THREE.Color(0x140d07);
 scene.fog = new THREE.Fog(0x140d07, 16, 34);
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80);
 
-scene.add(new THREE.HemisphereLight(0xffe6c0, 0x2a1a0e, 1.05));
+scene.add(new THREE.HemisphereLight(0xffe6c0, 0x2a1a0e, 1.28));
 const keyLight = new THREE.DirectionalLight(0xffd9a0, 3.1);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(1024, 1024);

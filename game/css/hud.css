@@ -26,6 +26,7 @@ body.menuMode #hudTimer,body.menuMode #hudRoom,body.menuMode #hudLoot,body.menuM
 #alarmPct{font-size:12.5px;color:#e8d9b0}
 
 .hudTC{top:14px;left:50%;transform:translateX(-50%);text-align:center;padding:8px 30px 9px;white-space:nowrap}
+#proofStrip{font-size:12.5px;font-weight:700;letter-spacing:2.5px;color:#ffd977;margin-top:3px}
 #gameTitle{font-size:27px;font-weight:700;letter-spacing:6px;color:#f7e3ac;text-shadow:0 2px 6px #000}
 #roomBanner{font-size:12px;letter-spacing:2.6px;color:#cdb27c;margin-top:2px}
 
@@ -67,12 +68,12 @@ body.menuMode #hudTimer,body.menuMode #hudRoom,body.menuMode #hudLoot,body.menuM
 #toast{position:fixed;z-index:30;pointer-events:none;left:50%;top:118px;transform:translateX(-50%);max-width:min(680px,92vw);text-align:center;
   background:linear-gradient(165deg,#2b2118,#120b05);border:1px solid #c9a35f;border-radius:10px;padding:11px 22px;
   font-size:17px;color:#fff3d6;box-shadow:0 8px 26px rgba(0,0,0,.8)}
-#objectiveBar{pointer-events:none;left:50%;bottom:162px;transform:translateX(-50%);padding:6px 18px;font-size:15.5px;max-width:min(580px,44vw);text-align:center;z-index:9}
+#objectiveBar{pointer-events:none;left:25%;bottom:162px;transform:translateX(-50%);padding:6px 16px;font-size:15px;max-width:min(430px,36vw);text-align:center;z-index:9}
 .objTag{color:#ffd968;letter-spacing:2px;font-size:11.5px;margin-right:10px}
 
 /* ===== modal panels (keypad / dials / pattern / notes / bounty) ===== */
 #modalWrap{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,3,1,.45);padding-bottom:104px}
-#modalPlate{position:relative;width:min(468px,94vw);max-height:calc(100vh - 128px);overflow:auto;padding:16px 20px 18px}
+#modalPlate{position:relative;width:min(418px,94vw);max-height:calc(100vh - 128px);overflow:auto;padding:16px 20px 18px}
 #modalHead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #6e5426;padding-bottom:8px;margin-bottom:12px}
 #modalTitle{font-size:19px;letter-spacing:2.4px;color:#ffd968;font-weight:700}
 #modalClose{background:#3d2c15;border:1px solid #a87f3d;color:#ffe9b0;width:32px;height:32px;border-radius:7px;cursor:pointer;font-size:15px}
@@ -179,7 +180,7 @@ body.menuMode #hudTimer,body.menuMode #hudRoom,body.menuMode #hudLoot,body.menuM
   #timerValue{font-size:30px}
   .hudTR{top:10px;right:10px;min-width:158px;padding:8px 11px}
   #lootValue{font-size:27px}
-  #objectiveBar{bottom:336px;font-size:13.5px;max-width:94vw;white-space:normal;text-align:center}
+  #objectiveBar{left:50%;bottom:336px;font-size:13.5px;max-width:94vw;white-space:normal;text-align:center}
   #toast{top:170px;font-size:15px}
   .hudBL{left:10px;bottom:96px;padding:8px 10px}
   .slot{width:52px;height:60px}.slot .ico{font-size:21px}.slot .nm{font-size:8px}
