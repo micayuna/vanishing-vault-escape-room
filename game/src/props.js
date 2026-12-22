@@ -1,4 +1,3 @@
-// VANISHING VAULT — reusable 3D prop builders, realistic PBR-ish.
 
 import * as THREE from 'three';
 import * as TX from './textures.js';
@@ -9,7 +8,7 @@ export const MAT = {
   ironBlack: new THREE.MeshStandardMaterial({ color: 0x161c20, metalness: 0.75, roughness: 0.5 }),
   brass:   new THREE.MeshStandardMaterial({ color: 0xe0aa34, metalness: 1.0, roughness: 0.24, emissive: 0x2a1a00 }),
   brassOld: new THREE.MeshStandardMaterial({ color: 0xb08834, metalness: 1.0, roughness: 0.38 }),
-  gold:    new THREE.MeshStandardMaterial({ color: 0xffc83e, metalness: 1.0, roughness: 0.18, emissive: 0x7a4d00 }),
+  gold:    new THREE.MeshStandardMaterial({ color: 0xffd24e, metalness: 1.0, roughness: 0.08, emissive: 0xa86a00 }),
   marble:  new THREE.MeshStandardMaterial({ color: 0xdcd2ba, metalness: 0.05, roughness: 0.3 }),
   marbleDark: new THREE.MeshStandardMaterial({ color: 0x54666e, metalness: 0.08, roughness: 0.4 }),
   redLamp: new THREE.MeshStandardMaterial({ color: 0xa82312, emissive: 0xff2a14, emissiveIntensity: 1.0, roughness: 0.35 }),
@@ -49,8 +48,6 @@ export function torus(r, tube, mat, x = 0, y = 0, z = 0, arc = Math.PI * 2) {
   return m;
 }
 
-// ---- the money sack: sagging lathe body, tied rope neck with knot,
-// banknotes fanning out of the mouth, huge painted $. Reads instantly. ----
 let sackTex = null, noteTex = null;
 export function buildMoneySack(scale = 1) {
   if (!sackTex) sackTex = TX.moneySackTexture();
@@ -74,7 +71,6 @@ export function buildMoneySack(scale = 1) {
   g.add(knot);
   const tail = cyl(0.022, 0.03, 0.3, rope.material, 0.27, 0.82, 0.1, 8);
   tail.rotation.z = 0.5; g.add(tail);
-  // banknotes spilling from the mouth
   const noteMat = new THREE.MeshStandardMaterial({ map: noteTex, color: 0x5f8a4f, roughness: 0.85, side: THREE.DoubleSide });
   for (let i = 0; i < 5; i++) {
     const note = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.22), noteMat);
@@ -98,6 +94,8 @@ export function buildGoldBarStack(rows = 3) {
       const bar = box(0.52, 0.13, 0.25, MAT.gold, (i - (n - 1) / 2) * 0.56, 0.07 + r * 0.135, 0);
       bar.rotation.y = (r % 2) * 0.12 - 0.06;
       g.add(bar);
+      const cap = box(0.42, 0.025, 0.17, MAT.brass, bar.position.x, bar.position.y + 0.075, 0, false);
+      cap.rotation.y = bar.rotation.y; g.add(cap);
     }
   }
   return g;
@@ -144,7 +142,6 @@ export function buildVaultDoor() {
     bolt.rotation.x = Math.PI / 2;
     door.add(bolt);
   }
-  // brass combination wheel with spokes
   const wheel = new THREE.Group();
   wheel.position.set(0, 0, 0.34);
   wheel.add(torus(0.56, 0.062, MAT.brass));
@@ -162,18 +159,18 @@ export function buildVaultDoor() {
   hub.rotation.x = Math.PI / 2;
   wheel.add(hub);
   door.add(wheel);
-  // small pressure gauge, upper right of the door
+  const pipe = cyl(0.028, 0.028, 0.78, MAT.brassOld, 0.46, -0.08, 0.27, 10);
+  pipe.rotation.z = Math.PI / 2 - 0.18; door.add(pipe);
   const gauge = new THREE.Group();
-  gauge.position.set(0.78, 0.72, 0.26);
-  const gBody = cyl(0.24, 0.24, 0.09, MAT.brass, 0, 0, 0, 28);
+  gauge.position.set(0.9, -0.16, 0.27);
+  const gBody = cyl(0.175, 0.175, 0.09, MAT.brass, 0, 0, 0, 28);
   gBody.rotation.x = Math.PI / 2;
   gauge.add(gBody);
-  const gFace = new THREE.Mesh(new THREE.CircleGeometry(0.2, 28),
+  const gFace = new THREE.Mesh(new THREE.CircleGeometry(0.145, 28),
     new THREE.MeshStandardMaterial({ map: TX.stoppedClockTexture(), roughness: 0.5 }));
   gFace.position.z = 0.05;
   gauge.add(gFace);
   door.add(gauge);
-  // two keyholes: brass left, steel right — keys slot in here
   const keyhole = (x, mat) => {
     const k = new THREE.Group(); k.position.set(x, -0.78, 0.24);
     const plate = cyl(0.17, 0.17, 0.06, mat, 0, 0, 0, 24);
@@ -184,7 +181,6 @@ export function buildVaultDoor() {
     return k;
   };
   door.add(keyhole(-0.62, MAT.brass), keyhole(0.62, MAT.steel));
-  // hinge barrels on the left edge
   [-0.9, 0, 0.9].forEach(y => {
     const hb = cyl(0.11, 0.11, 0.52, MAT.steel, -1.55, y, 0, 14);
     door.add(hb);
@@ -270,9 +266,16 @@ export function buildBookshelf(w = 2.2, h = 3.1) {
 
 export function buildColumn(h = 4.6) {
   const g = new THREE.Group();
-  g.add(box(0.78, 0.32, 0.78, MAT.marbleDark, 0, 0.16, 0));
-  const shaft = cyl(0.3, 0.34, h - 0.8, MAT.marble, 0, h / 2, 0, 20);
+  g.add(box(0.86, 0.16, 0.86, MAT.marbleDark, 0, 0.08, 0));
+  g.add(box(0.74, 0.2, 0.74, MAT.marble, 0, 0.26, 0));
+  const shaft = cyl(0.3, 0.34, h - 0.8, MAT.marble, 0, h / 2, 0, 28);
   g.add(shaft);
+  for (let i = 0; i < 14; i++) { // fluting grooves catch the raking light
+    const a = i / 14 * Math.PI * 2;
+    const groove = box(0.028, h - 0.95, 0.028, MAT.marbleDark, Math.cos(a) * 0.318, h / 2, Math.sin(a) * 0.318, false);
+    groove.rotation.y = -a; g.add(groove);
+  }
+  g.add(box(0.74, 0.18, 0.74, MAT.marble, 0, h - 0.38, 0));
   const bandLow = torus(0.35, 0.035, MAT.brassOld, 0, 0.62, 0);
   bandLow.rotation.x = Math.PI / 2; g.add(bandLow);
   g.add(box(0.8, 0.3, 0.8, MAT.marbleDark, 0, h - 0.15, 0));
@@ -306,7 +309,12 @@ export function buildWallSconce() {
 
 export function buildLaserEmitter() {
   const g = new THREE.Group();
+  g.add(box(0.34, 0.46, 0.07, MAT.ironBlack, 0, 0, -0.34)); // wall backplate
+  const arm = cyl(0.035, 0.035, 0.36, MAT.steel, 0, 0.1, -0.18, 10);
+  arm.rotation.x = Math.PI / 2; g.add(arm);
   g.add(box(0.24, 0.34, 0.2, MAT.steelDark, 0, 0, 0));
+  g.add(box(0.26, 0.05, 0.22, MAT.steel, 0, 0.19, 0));
+  [-0.08, 0.08].forEach(x => g.add(cyl(0.018, 0.018, 0.24, MAT.ironBlack, x, -0.05, 0.11, 8)));
   const eye = cyl(0.055, 0.07, 0.1, MAT.ironBlack, 0, 0.05, 0.12, 14);
   eye.rotation.x = Math.PI / 2; g.add(eye);
   const lens = new THREE.Mesh(new THREE.CircleGeometry(0.06, 14),
@@ -325,23 +333,30 @@ export function buildLaserBeam(from, to, color = 0xff1808) {
   const dir = new THREE.Vector3().subVectors(to, from);
   const len = dir.length();
   const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.98, depthWrite: false });
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, len, 8), mat);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, len, 8), mat);
   beam.position.copy(from).addScaledVector(dir, 0.5);
   beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
-  const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, len, 8),
-    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, len, 8),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false }));
   glow.position.copy(beam.position); glow.quaternion.copy(beam.quaternion);
   const g = new THREE.Group(); g.add(beam, glow);
   g.userData = { beam, glow };
   return g;
 }
 
-// Three-dial combination safe (room 4 centrepiece)
 export function buildDialSafe() {
   const g = new THREE.Group();
-  const sm = new THREE.MeshStandardMaterial({ color: 0x47879a, metalness: 0.5, roughness: 0.4, emissive: 0x0b3038 });
+  const sm = new THREE.MeshStandardMaterial({ color: 0x4c5e6a, metalness: 0.88, roughness: 0.34, emissive: 0x060e14 });
   g.add(box(2.5, 2.3, 0.9, sm, 0, 1.15, 0));
   g.add(box(2.3, 2.1, 0.12, sm, 0, 1.15, 0.48));
+  [-1.18, 1.18].forEach(x => g.add(box(0.09, 2.3, 0.96, MAT.ironBlack, x, 1.15, 0)));
+  g.add(box(2.54, 0.1, 0.96, MAT.ironBlack, 0, 2.32, 0));
+  for (let k = 0; k < 8; k++) { // rivets down both door edges
+    [-1.06, 1.06].forEach(x => {
+      const rivet = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), MAT.steel);
+      rivet.position.set(x, 0.28 + k * 0.26, 0.56); g.add(rivet);
+    });
+  }
   g.add(box(2.62, 0.16, 1.0, MAT.ironBlack, 0, 0.08, 0));
   const dials = [];
   [-0.72, 0, 0.72].forEach((x, i) => {
@@ -359,7 +374,6 @@ export function buildDialSafe() {
     d.add(pointer);
     const hub = cyl(0.09, 0.09, 0.1, MAT.steelDark, 0, 0, 0.07, 16);
     hub.rotation.x = Math.PI / 2; d.add(hub);
-    // crank socket below each dial
     const sock = cyl(0.07, 0.07, 0.08, MAT.ironBlack, x, 0.78, 0.56, 12);
     sock.rotation.x = Math.PI / 2; g.add(sock);
     g.add(d); dials.push(d);
@@ -390,9 +404,20 @@ export function buildMirrorDial() {
 
 export function buildLever() {
   const g = new THREE.Group();
-  g.add(box(0.5, 0.9, 0.5, MAT.steelDark, 0, 0.45, 0));
-  g.add(box(0.62, 0.1, 0.62, MAT.ironBlack, 0, 0.05, 0));
-  const arm = new THREE.Group(); arm.position.set(0, 0.92, 0);
+  g.add(box(0.82, 0.95, 0.68, MAT.steelDark, 0, 0.48, 0));
+  g.add(box(0.94, 0.12, 0.8, MAT.ironBlack, 0, 0.06, 0));
+  const consoleTop = box(0.82, 0.08, 0.68, MAT.ironBlack, 0, 0.99, 0);
+  consoleTop.rotation.x = -0.18; g.add(consoleTop);
+  g.add(box(0.6, 0.5, 0.04, MAT.steel, 0, 0.52, 0.35));
+  [-0.3, 0.3].forEach(x => [0.22, 0.82].forEach(y => {
+    const rivet = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), MAT.brassOld);
+    rivet.position.set(x, y, 0.38); g.add(rivet);
+  }));
+  const gaugeLamp = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 10), MAT.redLamp.clone());
+  gaugeLamp.position.set(0.26, 0.86, 0.37); g.add(gaugeLamp);
+  const slot = box(0.1, 0.5, 0.05, MAT.ironBlack, -0.18, 0.98, 0.1);
+  slot.rotation.x = -0.18; g.add(slot);
+  const arm = new THREE.Group(); arm.position.set(-0.18, 1.0, 0.08);
   const rod = cyl(0.035, 0.035, 0.95, MAT.steel, 0, 0.42, 0, 12);
   arm.add(rod);
   const knob = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12),
@@ -462,7 +487,6 @@ export function buildOpenBook(texture) {
   return g;
 }
 
-// pulsing brass interaction ring shown at every hotspot
 export function buildHotspotRing() {
   const m = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.018, 10, 32),
     new THREE.MeshBasicMaterial({ color: 0xffd968, transparent: true, opacity: 0.9 }));

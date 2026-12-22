@@ -1,5 +1,3 @@
-// VANISHING VAULT — all game data in one place: the five rooms, the chained
-// puzzle answers, three-tier hints, bounty contracts, achievements, ranks
 
 export const GAME_TITLE = 'VANISHING VAULT: Bounty Heist';
 export const BOUNTY_TARGET = 75000;
@@ -23,9 +21,6 @@ export const ROOMS = [
     objective: 'Both keys in. Weight the first, turn the second before it slips.' },
 ];
 
-// The chained answers. Each is discoverable inside its own room:
-// 11:47 stopped clock + guest ledger -> keypad; document years -> cipher
-// colours; colours -> sensor panel; 47 (clock minutes) + 19/87 (1987) -> dials.
 export const ANSWERS = {
   lobbyKeypad: '1147',
   documentYears: [1962, 1971, 1979, 1987],

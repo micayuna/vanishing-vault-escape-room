@@ -32,9 +32,11 @@ function check(name, cond, extra = '') {
 }
 const snap = () => page.evaluate(() => window.__VV__.snapshot());
 const sleep = ms => page.waitForTimeout(ms);
-async function clickHotspot(id) {
-  await page.mouse.move(480, 270); // centre parallax, let camera settle
-  await sleep(450);
+async function clickHotspot(id, fast = false) {
+  if (!fast) { // centre parallax, let camera settle (skipped inside the 8s lever window)
+    await page.mouse.move(480, 270);
+    await sleep(450);
+  }
   const pt = await page.evaluate(i => window.__VV__.project(i), id);
   if (!pt) throw new Error('no hotspot ' + id);
   await page.mouse.click(pt.x, pt.y);
@@ -194,9 +196,11 @@ await clickHotspot('overrideKeypad');
 await enterCode('1987');
 check('alarm override freezes alarm', await page.evaluate(() =>
   performance.now() < window.__VV__.S.alarmFrozenUntil));
+await page.mouse.move(480, 270); await sleep(600); // settle parallax before the window
+const steelPt = await page.evaluate(() => window.__VV__.project('steelLock'));
 await clickHotspot('lever');
-await clickTestId('lever-go');
-await clickHotspot('steelLock');
+await page.evaluate(() => document.querySelector('[data-testid="lever-go"]').click());
+await page.mouse.click(steelPt.x, steelPt.y);
 await sleep(3200);
 s = await snap();
 check('vault opened inside lever window', s.flags.vaultOpen === true);

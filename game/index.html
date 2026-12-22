@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>VANISHING VAULT: Bounty Heist — 5-Room Escape Room, Bank Aurelian 1987</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>🔐</text></svg>">
 <link rel="stylesheet" href="css/hud.css">
 <script type="importmap">
 {"imports":{"three":"./vendor/three.module.min.js"}}
@@ -25,7 +26,6 @@
 <div id="hudRoom" class="plate hudTC">
   <div id="gameTitle">VANISHING VAULT</div>
   <div id="roomBanner">ROOM 1/5 · BANK LOBBY · BANK AURELIAN 1987</div>
-  <div id="proofStrip">ESCAPE ROOM · 5 ROOMS · 5 LOCKS · $75,000 LOOT · ALARM 10:00</div>
   <div id="roomTrack"><span class="pip"><i>🔑</i>LOBBY</span><span class="pip"><i>🔒</i>ARCHIVE</span><span class="pip"><i>🔒</i>LASERS</span><span class="pip"><i>🔒</i>DIALS</span><span class="pip"><i>🔒</i>VAULT</span></div>
 </div>
 
@@ -36,8 +36,7 @@
   <div id="rankLine">RANK: ROOKIE HUNTER</div>
 </div>
 
-<div id="hudInventory" class="plate hudBL">
-  <div class="plateLabel">INVENTORY — CLICK TO EXAMINE</div>
+<div id="hudInventory" class="plate hudBL" title="Inventory — click to examine">
   <div id="inventorySlots"></div>
 </div>
 

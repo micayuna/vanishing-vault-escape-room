@@ -1,4 +1,3 @@
-// VANISHING VAULT — procedural canvas textures, fully offline.
 
 import * as THREE from 'three';
 
@@ -27,6 +26,10 @@ export function marbleCheckerTexture() {
         g.moveTo(px, py);
         for (let k = 0; k < 4; k++) { px += rnd(-70, 70); py += rnd(-70, 70); g.lineTo(px, py); }
         g.stroke();
+      }
+      for (let i = 0; i < 14; i++) { // scuffs + worn sheen patches
+        g.fillStyle = dark ? 'rgba(200,220,220,0.05)' : 'rgba(60,50,35,0.07)';
+        g.beginPath(); g.ellipse(x * s + rnd(20, s - 20), y * s + rnd(20, s - 20), rnd(14, 52), rnd(4, 12), rnd(0, 3), 0, 7); g.fill();
       }
       g.strokeStyle = 'rgba(6,12,14,0.9)'; g.lineWidth = 5;
       g.strokeRect(x * s + 2, y * s + 2, s - 4, s - 4);
@@ -86,7 +89,6 @@ export function panelWallTexture() {
   }, [4, 1.4]);
 }
 
-// The stopped lobby clock — hands frozen at 11:47, the first chained clue.
 export function stoppedClockTexture() {
   return canvasTex(512, 512, (g, w, h) => {
     const cx = w / 2, cy = h / 2;
@@ -231,8 +233,6 @@ export function posterTexture() {
   });
 }
 
-// Burlap money-sack cloth: coarse weave + one huge painted $ so the sack
-// reads as a money sack at a glance (the BOS test build looked like a pot).
 export function moneySackTexture() {
   return canvasTex(512, 512, (g, w, h) => {
     g.fillStyle = '#a8895a'; g.fillRect(0, 0, w, h);
@@ -247,10 +247,10 @@ export function moneySackTexture() {
       g.fillStyle = `rgba(${Math.random() < 0.5 ? '70,52,28' : '235,218,180'},${rnd(0.05, 0.16)})`;
       g.fillRect(rnd(0, w), rnd(0, h), rnd(3, 12), 2);
     }
-    g.fillStyle = 'rgba(30,56,28,0.95)'; g.textAlign = 'center';
-    g.font = 'bold 290px Georgia';
-    g.fillText('$', w * 0.25, h / 2 + 112);
-    g.fillText('$', w * 0.75, h / 2 + 112);
+    g.fillStyle = 'rgba(30,56,28,0.82)'; g.textAlign = 'center';
+    g.font = 'bold 190px Georgia';
+    g.fillText('$', w * 0.25, h / 2 + 72);
+    g.fillText('$', w * 0.75, h / 2 + 72);
     g.font = 'bold 38px Georgia'; g.fillStyle = 'rgba(30,56,28,0.85)';
     g.fillText('AURELIAN', w * 0.25, h - 46);
     g.fillText('AURELIAN', w * 0.75, h - 46);
@@ -323,7 +323,6 @@ export function rugTexture() {
   });
 }
 
-// Inside the vault: warm golden glow over rows of safe-deposit boxes.
 export function vaultGlowTexture() {
   return canvasTex(512, 512, (g, w, h) => {
     const gr = g.createRadialGradient(w / 2, h * 0.62, 40, w / 2, h * 0.55, 340);

@@ -1,4 +1,3 @@
-// VANISHING VAULT: Bounty Heist — entry point (ACES, soft shadows).
 
 import * as THREE from 'three';
 import { S, resetRun, loadBest, saveBest, addLog } from './state.js';
@@ -13,7 +12,6 @@ const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 S.shotMode = params.get('shot');
 
-/* ================= renderer / scene / lights ================= */
 const canvas = $('scene3d');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
 renderer.shadowMap.enabled = true;
@@ -21,7 +19,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false; // static sets: refresh on room change + 1s tick
 renderer.shadowMap.needsUpdate = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.4;
+renderer.toneMappingExposure = 1.22;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -29,18 +27,34 @@ scene.background = new THREE.Color(0x07202a);
 scene.fog = new THREE.Fog(0x07202a, 15, 32);
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80);
 
-scene.add(new THREE.HemisphereLight(0xbfe8e2, 0x1c2c26, 1.2));
-const keyLight = new THREE.DirectionalLight(0xffd9a0, 3.0);
+const hemiLight = new THREE.HemisphereLight(0xffe2b8, 0x14201c, 0.42);
+scene.add(hemiLight);
+const keyLight = new THREE.DirectionalLight(0xffd9a0, 1.9);
 keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(1024, 1024);
+keyLight.shadow.mapSize.set(512, 512);
 keyLight.shadow.camera.left = -8; keyLight.shadow.camera.right = 8;
 keyLight.shadow.camera.top = 8; keyLight.shadow.camera.bottom = -4;
 keyLight.shadow.bias = -0.0004;
 scene.add(keyLight, keyLight.target);
-const fillLight = new THREE.PointLight(0x6fd4c8, 34, 22, 1.7);
+const fillLight = new THREE.PointLight(0xffd9a0, 11, 20, 1.8);
 scene.add(fillLight);
-const rimLight = new THREE.PointLight(0xffe0b0, 16, 16, 1.8);
-scene.add(rimLight);
+const spotLight = new THREE.SpotLight(0xffc978, 260, 26, 0.58, 0.85, 1.55);
+scene.add(spotLight, spotLight.target);
+const MOODS = [
+  [0x0a1a14, 0xffe2b8, 0.46, 0xffd9a0, 12, 0xffc978, 240, 15, 32], // lobby warm marble
+  [0x160c0e, 0xffd9a8, 0.34, 0xffb84d, 10, 0xffb84d, 210, 13, 29], // archive amber wood
+  [0x02060e, 0x5a7aa8, 0.16, 0xff2a18, 9, 0x8fb8e8, 130, 8, 21],   // lasers blue-black
+  [0x08141c, 0xb8d4e8, 0.3, 0x9fc8e8, 9, 0xd8ecff, 300, 13, 29],   // dials cold steel
+  [0x060e1e, 0xffe0b0, 0.32, 0xffc860, 12, 0xffc978, 320, 14, 31], // vault navy-gold
+];
+function applyMood(i) {
+  const m = MOODS[i];
+  scene.background.set(m[0]); scene.fog.color.set(m[0]);
+  scene.fog.near = m[7]; scene.fog.far = m[8];
+  hemiLight.color.set(m[1]); hemiLight.intensity = m[2];
+  fillLight.color.set(m[3]); fillLight.intensity = m[4];
+  spotLight.color.set(m[5]); spotLight.intensity = m[6];
+}
 
 buildAllRooms(scene);
 const dust = buildDust(scene);
@@ -63,17 +77,18 @@ addEventListener('resize', resize);
 resize();
 applyQuality();
 
-/* ================= camera ================= */
 let camRoom = 0, mouseX = 0, mouseY = 0, shakeT = 0, camOverride = null;
 const camPos = new THREE.Vector3(roomX(0), 2.8, 8.6);
 function cameraDistance() {
   return camera.aspect < 0.8 ? 10.6 : camera.aspect < 1.25 ? 10.2 : 8.6;
 }
+const CAMS = [[2.8, 8.6, 2.0], [2.62, 8.25, 1.95], [2.48, 8.95, 1.9], [2.68, 8.15, 1.95], [2.8, 8.6, 2.0]];
 function updateCamera(dt, t) {
   const ov = camOverride && camera.aspect >= 1 ? camOverride : null;
+  const cam = CAMS[camRoom];
   const tx = roomX(camRoom) + mouseX * 0.85;
-  const ty = (ov ? ov.y : camera.aspect < 0.8 ? 2.45 : 2.8) - mouseY * 0.45 + Math.sin(t * 0.5) * 0.03;
-  const tz = ov ? ov.z : cameraDistance();
+  const ty = (ov ? ov.y : camera.aspect < 0.8 ? 2.45 : cam[0]) - mouseY * 0.45 + Math.sin(t * 0.5) * 0.03;
+  const tz = ov ? ov.z : camera.aspect < 1.25 ? cameraDistance() : cam[1];
   const k = 1 - Math.pow(0.0015, dt);
   camPos.x += (tx - camPos.x) * k;
   camPos.y += (ty - camPos.y) * k;
@@ -84,14 +99,14 @@ function updateCamera(dt, t) {
     camera.position.x += (Math.random() - 0.5) * 0.09;
     camera.position.y += (Math.random() - 0.5) * 0.07;
   }
-  camera.lookAt(roomX(camRoom) + mouseX * 0.35, (ov ? ov.look : 2.0) - mouseY * 0.2, -1.2);
+  camera.lookAt(roomX(camRoom) + mouseX * 0.35, (ov ? ov.look : cam[2]) - mouseY * 0.2, -1.2);
   keyLight.position.set(roomX(camRoom) + 4.5, 6.5, 5.5);
   keyLight.target.position.set(roomX(camRoom), 1.4, -1.5);
   fillLight.position.set(roomX(camRoom) - 3.5, 3.6, 3.2);
-  rimLight.position.set(roomX(camRoom) + 3.8, 4.4, 0.5);
+  spotLight.position.set(roomX(camRoom) + 2.4, 6.2, 4.6);
+  spotLight.target.position.set(roomX(camRoom) - 0.2, 1.5, -1.8);
 }
 
-/* ================= room travel ================= */
 function goToRoom(i) {
   if (i > 4) return;
   const fade = $('fadeBlack');
@@ -99,6 +114,7 @@ function goToRoom(i) {
   setTimeout(() => {
     S.roomIndex = i;
     camRoom = i;
+    applyMood(i);
     showOnlyRoom(i);
     renderer.shadowMap.needsUpdate = true;
     camPos.x = roomX(i);
@@ -113,14 +129,13 @@ function goToRoom(i) {
   }, 480);
 }
 
-/* ================= game flow ================= */
 function startRun() {
   sfx.unlock();
   document.body.classList.remove('menuMode');
   resetRun(S.difficulty);
-  // reset 3D state that a previous run may have changed
   location.hash = '';
   camRoom = 0; camPos.x = roomX(0);
+  applyMood(0);
   $('menuScreen').classList.add('hidden');
   $('pauseScreen').classList.add('hidden');
   $('overScreen').classList.add('hidden');
@@ -180,7 +195,6 @@ hud.showBestLine(loadBest());
 puzzles.initPuzzles({ goToRoom, gameOver, victory, shake: () => { shakeT = 0.45; } });
 hud.onExamineItem(id => { sfx.click(); panels.examinePanel(id); });
 
-/* ================= input: raycast hotspots ================= */
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let hoverId = null;
@@ -204,12 +218,10 @@ canvas.addEventListener('pointermove', e => {
   }
   hoverId = pickHotspot(e.clientX, e.clientY);
   if (hoverId) {
-    const label = hotspots.get(hoverId).label;
-    hud.setHoverLabel(label, e.clientX, e.clientY);
-    hud.setPrompt(label);
+    hud.setHoverLabel('CLICK · ' + hotspots.get(hoverId).label, e.clientX, e.clientY);
     canvas.style.cursor = 'pointer';
   } else {
-    hud.setHoverLabel(null); hud.setPrompt(null);
+    hud.setHoverLabel(null);
     canvas.style.cursor = 'grab';
   }
 });
@@ -232,7 +244,6 @@ addEventListener('keydown', e => {
   if ((e.key === 'n' || e.key === 'N') && S.screen === 'playing') panels.notesPanel();
 });
 
-/* ================= UI wiring ================= */
 function pauseGame() {
   if (S.screen !== 'playing') return;
   S.screen = 'paused';
@@ -300,7 +311,6 @@ document.querySelectorAll('[data-snd]').forEach(b => b.onclick = () => {
   sfx.click();
 });
 
-/* ================= simulation loop ================= */
 const clock = new THREE.Clock();
 let hudTick = 0;
 function animate() {
@@ -321,21 +331,18 @@ function animate() {
     if (hudTick > 0.2) { hudTick = 0; hud.refreshHud(); puzzles.refreshHintState(); }
   }
   puzzles.updatePuzzles(dt);
-  if (t - (animate._shadowT || 0) > 1) { animate._shadowT = t; renderer.shadowMap.needsUpdate = true; }
-  // hotspot rings pulse + face camera; only current room rings shown
+  if (t - (animate._shadowT || 0) > 2.5) { animate._shadowT = t; renderer.shadowMap.needsUpdate = true; }
   hotspots.forEach(hs => {
-    hs.ring.visible = hs.enabled && hs.room === S.roomIndex && S.screen !== 'menu';
+    hs.ring.visible = hs.id === hoverId && hs.enabled && hs.room === S.roomIndex && S.screen !== 'menu';
     if (hs.ring.visible) {
       const s = 1 + Math.sin(t * 3.2 + hs.pos.x) * 0.16;
       hs.ring.scale.setScalar(s);
       hs.ring.quaternion.copy(camera.quaternion);
     }
   });
-  // alarm lamps throb with the alarm level
   const throb = 0.85 + (S.alarm / 100) * (2.2 + Math.sin(t * 7) * 1.4);
   refs.alarmLamps.forEach(m => { m.emissiveIntensity = Math.max(0.6, throb); });
   if (refs.spillLoot) refs.spillLoot.visible = !!(S.flags.vaultOpen || S.shotMode === 'cover' || S.shotMode === 'menu');
-  // laser flicker
   refs.lasers.forEach((beam, i) => {
     if (beam.visible) beam.userData.beam.material.opacity =
       Math.max(0.55, 0.92 + Math.sin(t * 26 + i * 2.1) * 0.14);
@@ -378,8 +385,9 @@ function applyShotMode(name) {
       if (refs.escapeSign) refs.escapeSign.emissiveIntensity = 2.4;
       S.inventory = ['ledger', 'sensorCard', 'cipherNote', 'crank', 'lootSack'];
       S.loot = 48250; S.alarm = 38; S.timeLeft = 273; S.collectibles = 4;
-      hud.setObjective('Grab the gold bars and diamonds — then escape through the hatch →');
-      hud.setPrompt('Gold bars — grab them!');
+      hud.setObjective('Grab the gold bars and diamonds — then escape →');
+      hoverId = 'lootGold';
+      hud.setHoverLabel('CLICK · Gold bars — grab them!', innerWidth * 0.47, innerHeight * 0.82);
     },
     lobby() {
       S.roomIndex = 0; camRoom = 0;
@@ -400,7 +408,7 @@ function applyShotMode(name) {
       S.inventory = ['brassKey', 'ledger'];
       S.loot = 2500; S.alarm = 14; S.timeLeft = 492; S.collectibles = 1;
       hud.setObjective('Order the four dated documents. The cipher hides a colour pattern.');
-      hud.setPrompt('Document · 1979');
+      hud.setHoverLabel('CLICK · Document · 1979', innerWidth * 0.56, innerHeight * 0.62);
     },
     sensor() {
       S.roomIndex = 2; camRoom = 2; camPos.x = roomX(2);
@@ -428,7 +436,7 @@ function applyShotMode(name) {
       S.inventory = ['ledger', 'sensorCard', 'cipherNote', 'crank'];
       S.loot = 12500; S.alarm = 47; S.timeLeft = 298; S.collectibles = 5;
       hud.setObjective(ROOMS[4].objective);
-      hud.setPrompt('Counterweight lever');
+      hud.setHoverLabel('CLICK · Counterweight lever', innerWidth * 0.3, innerHeight * 0.6);
     },
     victory() {
       setup.cover();
@@ -440,17 +448,16 @@ function applyShotMode(name) {
   };
   (setup[name] || setup.cover)();
   if (name !== 'menu') document.body.classList.remove('menuMode');
+  applyMood(S.roomIndex);
   showOnlyRoom(S.roomIndex);
   hud.renderInventory();
   hud.refreshHud();
   puzzles.refreshHintState();
-  // settle camera + one warm frame before signalling readiness
   updateCamera(1, 0);
   renderer.render(scene, camera);
   window.__shotReady = true;
 }
 
-/* ================= QA hooks (also used by capture script) ================= */
 window.__VV__ = {
   S, hotspots, refs,
   project(id) {

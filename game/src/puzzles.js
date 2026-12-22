@@ -1,5 +1,3 @@
-// VANISHING VAULT — the chained puzzle logic. Every answer is earned in
-// its own room and spent in the next: 11:47 clock+ledger -> keypad -> brass
 
 import { S, addItem, hasItem, addNote, addLog } from './state.js';
 import { ROOMS, ANSWERS, HINTS, DIFFICULTIES, LOOT_VALUES, fmtMoney } from './config.js';
@@ -22,7 +20,6 @@ export function updatePuzzles(dt) {
     tw.fn(k * k * (3 - 2 * k)); // smoothstep
     if (k >= 1) { tweens.splice(i, 1); tw.done && tw.done(); }
   }
-  // counterweight window expiry (3D lever falls back)
   if (F().leverUntil && performance.now() > F().leverUntil && !F().vaultOpen) {
     F().leverUntil = 0;
     animateLever(false);
@@ -416,7 +413,6 @@ function vaultHotspot(id) {
       addLog('Steel key inserted.');
       return;
     }
-    // turning the steel key: only works inside the lever window
     if (f.leverUntil && performance.now() < f.leverUntil) {
       sfx.keyTurn();
       openVault();

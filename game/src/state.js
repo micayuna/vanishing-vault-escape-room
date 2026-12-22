@@ -1,5 +1,3 @@
-// VANISHING VAULT — run state: one object every system reads and writes.
-// Holds progress flags for the puzzle chain, inventory, alarm/timer,
 
 import { DIFFICULTIES } from './config.js';
 

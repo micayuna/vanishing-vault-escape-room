@@ -1,4 +1,3 @@
-// VANISHING VAULT — HUD plates, inventory, prompt, objective, toasts.
 
 import { S } from './state.js';
 import { ROOMS, ITEMS, BOUNTY_TARGET, fmtMoney, fmtTime, rankForTotal } from './config.js';
@@ -8,7 +7,6 @@ let toastTimer = null;
 let examineHandler = null;
 export function onExamineItem(fn) { examineHandler = fn; }
 
-// projected total = loot + time bonus + stealth bonus (contracts settle at debrief)
 export function projectedTotal() {
   return Math.max(0, S.loot + Math.floor(S.timeLeft) * 10 + Math.round((100 - S.alarm) * 50) - S.hintsUsed * 1000);
 }

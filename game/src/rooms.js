@@ -1,4 +1,3 @@
-// VANISHING VAULT — builds the five escape rooms in a row.
 
 import * as THREE from 'three';
 import * as P from './props.js';
@@ -35,7 +34,7 @@ function buildRoomShell(scene, i, wallTex, wallColor) {
   const g = new THREE.Group();
   g.position.x = roomX(i);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(13.4, 9.5),
-    new THREE.MeshStandardMaterial({ map: TX.marbleCheckerTexture(), roughness: 0.16, metalness: 0.18 }));
+    new THREE.MeshStandardMaterial({ map: TX.marbleCheckerTexture(), roughness: 0.13, metalness: 0.32 }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(0, 0, 1.6);
   floor.receiveShadow = true;
@@ -45,7 +44,6 @@ function buildRoomShell(scene, i, wallTex, wallColor) {
   wall.position.set(0, 3.2, -2.4);
   wall.receiveShadow = true;
   g.add(wall);
-  // wainscot + cornice + skirting for a finished bank interior
   g.add(P.box(13.4, 1.05, 0.12, P.woodDarkMaterial(), 0, 0.52, -2.33));
   g.add(P.box(13.4, 0.09, 0.16, P.MAT.brassOld, 0, 1.08, -2.32));
   g.add(P.box(13.4, 0.34, 0.2, P.woodDarkMaterial(), 0, 5.55, -2.3));
@@ -77,6 +75,21 @@ function buildRoomShell(scene, i, wallTex, wallColor) {
     sc.position.set(x, 3.5, -2.3);
     g.add(sc);
   });
+  const aoMat = o => new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: o, depthWrite: false });
+  [0.34, 0.2, 0.1].forEach((o, k) => {
+    const strip = new THREE.Mesh(new THREE.PlaneGeometry(13.4, 0.34), aoMat(o));
+    strip.position.set(0, 0.17 + k * 0.33, -2.27 + k * 0.01); g.add(strip);
+    const foot = new THREE.Mesh(new THREE.PlaneGeometry(13.4, 0.5 - k * 0.13), aoMat(o * 0.8));
+    foot.rotation.x = -Math.PI / 2; foot.position.set(0, 0.006 + k * 0.002, -2.12 + k * 0.16); g.add(foot);
+  });
+  [-6.3, 6.3].forEach(x => {
+    const corner = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 6.4), aoMat(0.3));
+    corner.position.set(x, 3.2, -2.26); g.add(corner);
+  });
+  const shaft = new THREE.Mesh(new THREE.ConeGeometry(1.35, 6.4, 12, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: 0.024, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  shaft.position.set(2.3, 3.3, -0.7); shaft.rotation.z = 0.34; shaft.rotation.x = -0.16;
+  g.add(shaft);
   scene.add(g);
   return g;
 }
@@ -116,7 +129,7 @@ function framedPlane(tex, w, h) {
   return g;
 }
 function buildLobby(scene) {
-  const g = buildRoomShell(scene, 0, TX.panelWallTexture(), 0x1e7a52);
+  const g = buildRoomShell(scene, 0, TX.panelWallTexture(), 0x17573c);
   const crest = framedPlane(TX.crestPlaqueTexture(), 4.6, 1.15);
   crest.position.set(0, 4.72, -2.3); g.add(crest);
   const clock = P.buildWallClock();
@@ -136,7 +149,6 @@ function buildLobby(scene) {
   const ledger = P.buildOpenBook(TX.guestLedgerTexture());
   ledger.position.set(-1.35, 0.98, -0.42); ledger.rotation.y = 0.22; ledger.scale.setScalar(1.4); g.add(ledger);
   addHotspot('ledger', 0, g, -1.35, 1.3, -0.3, 'Guest ledger — read it', 0.55);
-  // desk lamp with warm shade
   const lampBase = P.cyl(0.09, 0.12, 0.05, P.MAT.brass, 0.55, 0.99, -0.8, 14); g.add(lampBase);
   const lampArm = P.cyl(0.02, 0.02, 0.55, P.MAT.brass, 0.55, 1.28, -0.8, 8); lampArm.rotation.z = 0.35; g.add(lampArm);
   const shade = P.cyl(0.1, 0.19, 0.22, new THREE.MeshStandardMaterial({
@@ -145,7 +157,6 @@ function buildLobby(scene) {
   g.add(shade);
   const lampGlow = new THREE.PointLight(0x3aff7a, 3, 4.5, 1.8);
   lampGlow.position.set(0.42, 1.62, -0.35); g.add(lampGlow);
-  // the locked drawer that the keypad opens
   const drawer = P.box(0.86, 0.24, 0.7, P.woodMaterial(), -0.4, 0.66, -0.18);
   g.add(drawer); refs.drawer = drawer;
   const dKnob = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), P.MAT.brass);
@@ -170,7 +181,7 @@ function buildLobby(scene) {
   return g;
 }
 function buildArchive(scene) {
-  const g = buildRoomShell(scene, 1, TX.panelWallTexture(), 0x8c2a3e);
+  const g = buildRoomShell(scene, 1, TX.panelWallTexture(), 0x5e1f2c);
   [-3.7, 3.7].forEach(x => {
     const shelf = P.buildBookshelf(2.5, 3.6);
     shelf.position.set(x, 0, -2.05); g.add(shelf);
@@ -188,7 +199,18 @@ function buildArchive(scene) {
     refs.docStands[d[0]] = stand;
     addHotspot('doc' + d[0], 1, g, -1.65 + i * 1.1, 1.5, -0.2, `Document · ${d[0]}`, 0.5);
   });
-  // glass cabinet holding the sensor card
+  g.add(P.cyl(0.1, 0.13, 0.05, P.MAT.brassOld, 2.05, 0.99, -0.72, 14));
+  const readArm = P.cyl(0.02, 0.02, 0.6, P.MAT.brassOld, 2.05, 1.3, -0.72, 8); readArm.rotation.z = 0.4; g.add(readArm);
+  g.add(P.cyl(0.09, 0.2, 0.24, new THREE.MeshStandardMaterial({
+    color: 0x8a5a1e, emissive: 0xff9a2a, emissiveIntensity: 0.9, roughness: 0.5, side: THREE.DoubleSide }), 1.92, 1.6, -0.66, 16));
+  const readGlow = new THREE.PointLight(0xffb84d, 5, 5, 1.8);
+  readGlow.position.set(1.92, 1.66, -0.3); g.add(readGlow);
+  [-2.15, 2.3].forEach(x => { // paper stacks
+    for (let k = 0; k < 4; k++) {
+      const sheet = P.box(0.52, 0.035, 0.38, P.MAT.paper, x, 1.0 + k * 0.04, -0.15);
+      sheet.rotation.y = (k - 1.5) * 0.09; g.add(sheet);
+    }
+  });
   const cab = new THREE.Group(); cab.position.set(2.75, 0, 0.55);
   cab.add(P.box(0.95, 1.7, 0.55, P.woodDarkMaterial(), 0, 0.85, 0));
   const cabDoor = new THREE.Group(); cabDoor.position.set(-0.44, 0.95, 0.29);
@@ -219,17 +241,15 @@ function buildArchive(scene) {
   return g;
 }
 function buildSensor(scene) {
-  const g = buildRoomShell(scene, 2, TX.stoneWallTexture(), 0x446a94);
+  const g = buildRoomShell(scene, 2, TX.stoneWallTexture(), 0x14263c);
   const sign = framedPlane(TX.posterTexture(), 1.05, 1.4);
   sign.position.set(-3.1, 3.5, -2.3); g.add(sign);
-  // hazard stripes on the floor
   for (let i = 0; i < 9; i++) {
     const stripe = P.box(0.55, 0.015, 0.34,
       new THREE.MeshStandardMaterial({ color: i % 2 ? 0x10161a : 0xffc81e, roughness: 0.6, emissive: i % 2 ? 0x000000 : 0x4a3200 }),
       -2.4 + i * 0.6, 0.012, 1.55, false);
     stripe.rotation.y = 0.5; g.add(stripe);
   }
-  // laser grid: emitters on both sides, criss-cross beams
   const beamPairs = [
     [[-3.3, 2.5, -1.2], [3.3, 1.1, -0.6]], [[-3.3, 1.1, -0.6], [3.3, 2.5, -1.2]],
     [[-3.3, 1.8, -0.9], [3.3, 1.8, -0.9]], [[-3.3, 0.55, -0.2], [3.3, 0.55, -0.2]],
@@ -241,25 +261,30 @@ function buildSensor(scene) {
   });
   [[-3.3, 2.5], [-3.3, 1.1], [-3.3, 0.55], [3.3, 2.5], [3.3, 1.1], [3.3, 0.55]].forEach(p => {
     const em = P.buildLaserEmitter();
+    em.scale.setScalar(1.4);
     em.position.set(p[0], p[1], -0.9);
     em.rotation.y = p[0] < 0 ? Math.PI / 2.6 : -Math.PI / 2.6;
     g.add(em);
   });
   addHotspot('laserLore', 2, g, -3.3, 1.8, -0.6, 'Laser emitters — live grid', 0.6);
-  // light-pattern panel pedestal (left)
+  [[-1.4, 0.5], [0, 0.9], [1.4, 0.5], [-0.7, -0.2], [0.8, -0.3]].forEach(p => {
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.55),
+      new THREE.MeshBasicMaterial({ color: 0xff1a08, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false }));
+    pool.rotation.x = -Math.PI / 2; pool.rotation.z = p[0] * 0.35;
+    pool.position.set(p[0], 0.015, p[1]); g.add(pool);
+  });
+  const laserGlow = new THREE.PointLight(0xff2010, 7, 7, 1.7);
+  laserGlow.position.set(0, 1.7, -0.4); g.add(laserGlow);
   const panel = P.buildKeypadPedestal();
   panel.position.set(-2.5, 0, 0.9); panel.rotation.y = 0.35; g.add(panel);
   refs.keypadLamps.sensor = panel.userData.lamp;
   addHotspot('patternPanel', 2, g, -2.5, 1.5, 1.15, 'Light-pattern panel');
-  // beam mirror on a stand (centre-right)
   const mirror = P.buildMirrorDial();
   mirror.position.set(0.45, 0, 0.95); g.add(mirror);
   refs.mirror = mirror.userData.mirror; refs.mirrorWheel = mirror.userData.wheel;
   addHotspot('mirror', 2, g, 0.45, 1.55, 1.1, 'Beam mirror dial');
-  // aligned-beam preview (green, hidden until solved)
   const aligned = P.buildLaserBeam(new THREE.Vector3(0.45, 1.42, 1.0), new THREE.Vector3(3.3, 1.8, -0.9), 0x2aff5a);
   aligned.visible = false; g.add(aligned); refs.beamAligned = aligned;
-  // crank cabinet behind the grid (right)
   const cab = new THREE.Group(); cab.position.set(3.6, 0, -1.55);
   cab.add(P.box(1.0, 1.8, 0.55, P.MAT.steelDark, 0, 0.9, 0));
   const cabDoor = new THREE.Group(); cabDoor.position.set(-0.47, 0.95, 0.29);
@@ -281,18 +306,16 @@ function buildSensor(scene) {
   return g;
 }
 function buildDials(scene) {
-  const g = buildRoomShell(scene, 3, TX.stoneWallTexture(), 0x177070);
+  const g = buildRoomShell(scene, 3, TX.stoneWallTexture(), 0x2c4652);
   const safe = P.buildDialSafe();
   safe.position.set(-0.72, 0, -1.28); safe.scale.setScalar(1.14); g.add(safe);
   refs.dialWheels = safe.userData.dials;
   addHotspot('dialSafe', 3, g, -0.72, 1.7, -0.55, 'Three-dial combination safe', 1.05);
-  // steel key revealed inside when the safe opens
   const steelKey = P.buildKey(P.MAT.steel);
   steelKey.position.set(-0.72, 1.1, -0.62); steelKey.rotation.z = 0.4; steelKey.visible = false;
   g.add(steelKey); refs.steelKeyMesh = steelKey;
   addHotspot('steelKeyPickup', 3, g, -0.72, 1.15, -0.45, 'Steel key — take it', 0.5);
   hotspots.get('steelKeyPickup').enabled = false;
-  // cork clue board with pinned notes (left)
   const board = new THREE.Group(); board.position.set(-3.3, 2.85, -2.28); board.scale.setScalar(1.12);
   board.add(P.box(2.1, 1.6, 0.08, new THREE.MeshStandardMaterial({ color: 0x9a7648, roughness: 0.95 }), 0, 0, 0));
   board.add(P.box(2.24, 1.74, 0.05, P.woodDarkMaterial(), 0, 0, -0.02));
@@ -305,7 +328,6 @@ function buildDials(scene) {
   });
   g.add(board);
   addHotspot('clueBoard', 3, g, -3.3, 2.85, -2.0, 'Pinned clue notes');
-  // workbench with tools (right)
   const bench = P.buildDesk(2.4); bench.position.set(3.3, 0, -0.9); g.add(bench);
   const diamonds = P.buildDiamondCluster(); diamonds.position.set(3.0, 0.97, -0.85); g.add(diamonds);
   addHotspot('collect4', 3, g, 3.0, 1.35, -0.7, 'Diamonds on velvet', 0.45);
@@ -327,8 +349,7 @@ function buildDials(scene) {
   return g;
 }
 function buildVault(scene) {
-  const g = buildRoomShell(scene, 4, TX.stoneWallTexture(), 0x18507a);
-  // vault frame + dark chamber behind the door
+  const g = buildRoomShell(scene, 4, TX.stoneWallTexture(), 0x122c4e);
   const frame = P.torus(1.78, 0.2, P.MAT.steelDark, 0, 2.35, -2.15);
   g.add(frame);
   const frame2 = P.torus(1.95, 0.14, P.MAT.brass, 0, 2.35, -2.2);
@@ -336,14 +357,19 @@ function buildVault(scene) {
   const chamber = new THREE.Mesh(new THREE.CircleGeometry(1.72, 40),
     new THREE.MeshBasicMaterial({ map: TX.vaultGlowTexture() }));
   chamber.position.set(0, 2.35, -2.36); g.add(chamber);
-  // loot inside the chamber — revealed as the door swings
   const loot = new THREE.Group(); loot.position.set(0.15, 0.62, -2.05);
-  const sack1 = P.buildMoneySack(1.38); sack1.position.set(-0.78, 0, 0.22); sack1.rotation.y = 0.18; loot.add(sack1);
-  const sack2 = P.buildMoneySack(1.18); sack2.position.set(0.78, 0, 0.18); sack2.rotation.y = -0.22; loot.add(sack2);
-  const sack3 = P.buildMoneySack(0.9); sack3.position.set(-0.55, 0, 0.78); sack3.rotation.y = 0.3; loot.add(sack3);
-  const gold = P.buildGoldBarStack(4); gold.position.set(0.32, 0.02, 0.72); gold.scale.setScalar(1.25); loot.add(gold);
-  const diamonds = P.buildDiamondCluster(); diamonds.position.set(1.05, 0.5, 0.62); diamonds.scale.setScalar(1.3); loot.add(diamonds);
-  const coins = P.buildCoinPile(); coins.position.set(-0.55, 0.02, 0.85); coins.scale.setScalar(1.5); loot.add(coins);
+  const sack1 = P.buildMoneySack(0.92); sack1.position.set(-1.02, 0, 0.1); sack1.rotation.y = 0.18; loot.add(sack1);
+  const sack2 = P.buildMoneySack(0.8); sack2.position.set(1.08, 0, 0.05); sack2.rotation.y = -0.22; loot.add(sack2);
+  const gold = P.buildGoldBarStack(4); gold.position.set(0, 0.02, 0.55); gold.scale.setScalar(1.65); loot.add(gold);
+  const goldB = P.buildGoldBarStack(3); goldB.position.set(-0.72, 0.02, 0.72); goldB.scale.setScalar(1.15); loot.add(goldB);
+  const diamonds = P.buildDiamondCluster(); diamonds.position.set(0.88, 0.62, 0.5); diamonds.scale.setScalar(1.15); loot.add(diamonds);
+  loot.add(P.cyl(0.3, 0.36, 0.62, P.MAT.glass, 0.88, 0.31, 0.5, 18));
+  loot.add(P.cyl(0.38, 0.42, 0.07, P.MAT.steelDark, 0.88, 0.035, 0.5, 18));
+  const coins = P.buildCoinPile(); coins.position.set(-0.35, 0.02, 0.95); coins.scale.setScalar(1.3); loot.add(coins);
+  [-1.58, 1.58].forEach(x => {
+    loot.add(P.box(0.34, 2.6, 0.1, P.MAT.steelDark, x, 1.5, -0.22));
+    for (let k = 0; k < 5; k++) loot.add(P.box(0.26, 0.4, 0.05, P.MAT.steel, x, 0.55 + k * 0.48, -0.16));
+  });
   const bondCase = P.box(0.72, 0.22, 0.5, P.MAT.leather, -1.0, 0.75, -0.1);
   bondCase.rotation.y = 0.3; loot.add(bondCase);
   loot.add(P.box(0.74, 0.06, 0.52, P.MAT.brassOld, -1.0, 0.88, -0.1));
@@ -351,13 +377,24 @@ function buildVault(scene) {
   const goldLight = new THREE.PointLight(0xffc860, 0, 8, 1.5);
   goldLight.position.set(0.3, 2.4, -0.9);
   g.add(goldLight); refs.goldLight = goldLight;
-  // loot spilling over the threshold + golden light shaft (shown once open)
   const spill = new THREE.Group(); spill.visible = false;
-  const bigSack = P.buildMoneySack(1.55); bigSack.position.set(1.35, 0, -0.75); bigSack.rotation.y = -0.15; spill.add(bigSack);
-  const fgSack = P.buildMoneySack(1.15); fgSack.position.set(-1.95, 0, 0.25); fgSack.rotation.y = 0.3; spill.add(fgSack);
-  const fgGold = P.buildGoldBarStack(4); fgGold.position.set(-1.0, 0, 0.45); fgGold.scale.setScalar(1.2); spill.add(fgGold);
-  const fgCoins = P.buildCoinPile(); fgCoins.position.set(0.25, 0, -0.15); fgCoins.scale.setScalar(2.1); spill.add(fgCoins);
-  const fgDia = P.buildDiamondCluster(); fgDia.position.set(1.7, 0.12, -0.1); fgDia.scale.setScalar(1.7); spill.add(fgDia);
+  const bigSack = P.buildMoneySack(0.95); bigSack.position.set(2.05, 0, -1.05); bigSack.rotation.y = -0.15; spill.add(bigSack);
+  const fgSack = P.buildMoneySack(0.78); fgSack.position.set(-1.88, 0, 0.3); fgSack.rotation.y = 0.3; spill.add(fgSack);
+  const fgGold = P.buildGoldBarStack(4); fgGold.position.set(-0.42, 0, 0.28); fgGold.scale.setScalar(1.75); spill.add(fgGold);
+  const fgGoldB = P.buildGoldBarStack(3); fgGoldB.position.set(0.62, 0, 0.55); fgGoldB.scale.setScalar(1.25); spill.add(fgGoldB);
+  const fgCoins = P.buildCoinPile(); fgCoins.position.set(0.12, 0, -0.28); fgCoins.scale.setScalar(1.5); spill.add(fgCoins);
+  spill.add(P.cyl(0.3, 0.38, 0.72, P.MAT.steel, 1.5, 0.36, 0.02, 18));
+  spill.add(P.cyl(0.36, 0.4, 0.3, P.MAT.glass, 1.5, 0.6, 0.02, 18));
+  spill.add(P.cyl(0.46, 0.5, 0.08, P.MAT.steelDark, 1.5, 0.04, 0.02, 18));
+  spill.add(P.torus(0.37, 0.028, P.MAT.brass, 1.5, 0.74, 0.02)).children;
+  spill.children[spill.children.length - 1].rotation.x = Math.PI / 2;
+  const fgDia = P.buildDiamondCluster(); fgDia.position.set(1.5, 0.76, 0.02); fgDia.scale.setScalar(1.15); spill.add(fgDia);
+  [[-1.28, 0.05, 0.62, 0.3], [-1.24, 0.145, 0.64, -0.2], [1.02, 0.05, 0.78, 0.5]].forEach(p => {
+    const bundle = P.box(0.44, 0.09, 0.2, new THREE.MeshStandardMaterial({ color: 0x6f9a5e, roughness: 0.85 }), p[0], p[1], p[2]);
+    bundle.rotation.y = p[3]; spill.add(bundle);
+    const band = P.box(0.1, 0.1, 0.21, P.MAT.paper, p[0], p[1], p[2]);
+    band.rotation.y = p[3]; spill.add(band);
+  });
   [[1.55, 3.6, 0.09], [0.95, 3.2, 0.13]].forEach(c => {
     const cone = new THREE.Mesh(new THREE.ConeGeometry(c[0], c[1], 24, 1, true),
       new THREE.MeshBasicMaterial({ color: 0xffc83e, transparent: true, opacity: c[2], blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
@@ -377,28 +414,23 @@ function buildVault(scene) {
   addHotspot('vaultDoor', 4, g, 0, 2.5, -1.5, 'The great vault door', 1.0);
   addHotspot('brassLock', 4, g, -0.62, 1.57, -1.55, 'Brass keyhole (A-1)', 0.42);
   addHotspot('steelLock', 4, g, 0.62, 1.57, -1.55, 'Steel keyhole (A-2)', 0.42);
-  // keys appear in the locks once inserted
   const brassIn = P.buildKey(P.MAT.brass);
   brassIn.position.set(-0.62, 1.5, -1.62); brassIn.rotation.x = 0.5; brassIn.visible = false;
   g.add(brassIn); refs.brassKeyMesh = brassIn;
   const steelIn = P.buildKey(P.MAT.steel);
   steelIn.position.set(0.62, 1.5, -1.62); steelIn.rotation.x = 0.5; steelIn.visible = false;
   g.add(steelIn); refs.steelKeyInLock = steelIn;
-  // counterweight lever (left) — the solo "third hand"
   const lever = P.buildLever();
   lever.position.set(-3.1, 0, -0.7); g.add(lever);
   refs.leverArm = lever.userData.arm; refs.leverWeight = lever.userData.weight;
   addHotspot('lever', 4, g, -3.1, 1.55, -0.55, 'Counterweight lever', 0.6);
-  // alarm-override keypad pedestal (right)
   const keypad = P.buildKeypadPedestal();
   keypad.position.set(3.0, 0, -0.55); keypad.rotation.y = 0.3; g.add(keypad);
   refs.keypadLamps.vault = keypad.userData.lamp;
   addHotspot('overrideKeypad', 4, g, 3.0, 1.5, -0.3, 'Alarm-override keypad');
-  // pinned clue note beside the door
   const note = framedPlane(TX.clueNoteTexture(), 0.78, 0.78);
   note.position.set(2.45, 3.3, -2.3); note.rotation.z = -0.05; g.add(note);
   addHotspot('clueNote', 4, g, 2.45, 3.3, -2.0, 'Pinned note — two keys');
-  // loot hotspots (live once the door is open)
   addHotspot('lootSack', 4, g, -0.55, 1.35, -1.7, 'Money sacks — grab them!', 0.7);
   addHotspot('lootGold', 4, g, 0.35, 1.0, -1.75, 'Gold bars — grab them!', 0.6);
   addHotspot('lootDiamonds', 4, g, 1.0, 1.5, -1.7, 'Diamonds — grab them!', 0.5);
@@ -406,7 +438,6 @@ function buildVault(scene) {
   ['lootSack', 'lootGold', 'lootDiamonds', 'collect5'].forEach(id => {
     hotspots.get(id).enabled = false;
   });
-  // escape hatch (right wall side)
   const hatch = new THREE.Group(); hatch.position.set(5.85, 0, -2.28);
   hatch.add(P.box(1.5, 3.3, 0.16, P.MAT.steelDark, 0, 1.65, 0));
   hatch.add(P.box(1.24, 2.9, 0.08, P.MAT.steel, 0, 1.58, 0.1));
@@ -426,7 +457,7 @@ function buildVault(scene) {
     }
     g.add(bank);
   });
-  const sackSide = P.buildMoneySack(0.85); sackSide.position.set(-4.35, 0, 0.7); sackSide.rotation.y = 0.25; g.add(sackSide);
+  const sackSide = P.buildMoneySack(0.8); sackSide.position.set(-3.5, 0, 0.4); sackSide.rotation.y = 0.25; g.add(sackSide);
   const crate = P.buildCrate(0.7); crate.position.set(4.3, 0, 0.9); crate.rotation.y = 0.35; g.add(crate);
   return g;
 }
@@ -437,12 +468,10 @@ export function buildAllRooms(scene) {
     buildDials(scene), buildVault(scene));
   return { hotspots, refs, roomGroups };
 }
-// Only the room you stand in is rendered — the other four sets sleep.
 export function showOnlyRoom(i) {
   roomGroups.forEach((g, k) => { g.visible = k === i; });
 }
 
-// floating dust motes in the warm light — one Points cloud per room
 export function buildDust(scene) {
   const N = 900;
   const pos = new Float32Array(N * 3);

@@ -1,5 +1,3 @@
-// VANISHING VAULT — interactive panels: 4-digit keypad, three brass dials,
-// light-pattern pad, notes (documents / map / log tabs), the Bounty Board
 
 import { S } from './state.js';
 import { ROOMS, ITEMS, CONTRACTS, fmtMoney } from './config.js';

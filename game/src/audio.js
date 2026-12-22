@@ -1,5 +1,3 @@
-// VANISHING VAULT — synthesized WebAudio sound, zero external files:
-// weighted clicks, keypad beeps, dial ratchets, laser hum, alarm swell,
 
 import { S } from './state.js';
 
