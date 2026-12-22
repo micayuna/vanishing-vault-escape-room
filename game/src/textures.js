@@ -1,5 +1,4 @@
-// VANISHING VAULT — procedural canvas textures (no external images, fully
-// offline): marble checker floor, wood grain, stone-block walls, the stopped
+// VANISHING VAULT — procedural canvas textures, fully offline.
 
 import * as THREE from 'three';
 
@@ -19,20 +18,20 @@ export function marbleCheckerTexture() {
     const s = w / 2;
     for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) {
       const dark = (x + y) % 2 === 0;
-      g.fillStyle = dark ? '#453b2f' : '#c9b995';
+      g.fillStyle = dark ? '#131a1e' : '#e9dfc6';
       g.fillRect(x * s, y * s, s, s);
       for (let i = 0; i < 26; i++) { // marble veins
-        g.strokeStyle = dark ? 'rgba(210,190,150,0.16)' : 'rgba(90,80,65,0.20)';
+        g.strokeStyle = dark ? 'rgba(150,200,205,0.20)' : 'rgba(70,85,90,0.22)';
         g.lineWidth = rnd(0.6, 2.2); g.beginPath();
         let px = x * s + rnd(0, s), py = y * s + rnd(0, s);
         g.moveTo(px, py);
         for (let k = 0; k < 4; k++) { px += rnd(-70, 70); py += rnd(-70, 70); g.lineTo(px, py); }
         g.stroke();
       }
-      g.strokeStyle = 'rgba(20,14,8,0.85)'; g.lineWidth = 5;
+      g.strokeStyle = 'rgba(6,12,14,0.9)'; g.lineWidth = 5;
       g.strokeRect(x * s + 2, y * s + 2, s - 4, s - 4);
     }
-  }, [7, 4]);
+  }, [5, 3]);
 }
 
 export function woodTexture(base = '#5a3d22', dark = '#3c2812') {
@@ -56,18 +55,18 @@ export function woodTexture(base = '#5a3d22', dark = '#3c2812') {
 
 export function stoneWallTexture() {
   return canvasTex(512, 512, (g, w, h) => {
-    g.fillStyle = '#51493c'; g.fillRect(0, 0, w, h);
-    const bh = 64, bw = 170;
+    g.fillStyle = '#4a5258'; g.fillRect(0, 0, w, h);
+    const bh = 128, bw = 256;
     for (let row = 0; row < h / bh; row++) {
       const off = (row % 2) * bw / 2;
       for (let x = -1; x < w / bw + 1; x++) {
-        const l = rnd(-14, 14);
-        g.fillStyle = `rgb(${104 + l},${95 + l},${80 + l})`;
-        g.fillRect(x * bw + off + 3, row * bh + 3, bw - 6, bh - 6);
-        g.fillStyle = 'rgba(255,235,200,0.10)';
-        g.fillRect(x * bw + off + 3, row * bh + 3, bw - 6, 7);
+        const l = rnd(-12, 12);
+        g.fillStyle = `rgb(${158 + l},${164 + l},${168 + l})`;
+        g.fillRect(x * bw + off + 2, row * bh + 2, bw - 4, bh - 4);
+        g.fillStyle = 'rgba(255,255,255,0.10)';
+        g.fillRect(x * bw + off + 2, row * bh + 2, bw - 4, 6);
         for (let i = 0; i < 40; i++) {
-          g.fillStyle = `rgba(40,30,18,${rnd(0.04, 0.16)})`;
+          g.fillStyle = `rgba(20,30,36,${rnd(0.03, 0.10)})`;
           g.fillRect(x * bw + off + rnd(4, bw - 8), row * bh + rnd(4, bh - 8), rnd(2, 7), rnd(1, 4));
         }
       }
@@ -77,13 +76,13 @@ export function stoneWallTexture() {
 
 export function panelWallTexture() {
   return canvasTex(512, 512, (g, w, h) => {
-    g.fillStyle = '#5d4a32'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#b4aca0'; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 500; i++) {
-      g.fillStyle = `rgba(${Math.random() < 0.5 ? '255,225,170' : '20,12,4'},${rnd(0.02, 0.07)})`;
+      g.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '10,20,20'},${rnd(0.02, 0.07)})`;
       g.fillRect(rnd(0, w), rnd(0, h), rnd(4, 40), rnd(2, 8));
     }
-    g.strokeStyle = '#2c2010'; g.lineWidth = 10; g.strokeRect(26, 26, w - 52, h - 52);
-    g.strokeStyle = 'rgba(220,180,105,0.5)'; g.lineWidth = 3; g.strokeRect(42, 42, w - 84, h - 84);
+    g.strokeStyle = 'rgba(18,28,28,0.75)'; g.lineWidth = 10; g.strokeRect(26, 26, w - 52, h - 52);
+    g.strokeStyle = 'rgba(255,210,110,0.55)'; g.lineWidth = 3; g.strokeRect(42, 42, w - 84, h - 84);
   }, [4, 1.4]);
 }
 
@@ -219,7 +218,7 @@ export function crestPlaqueTexture() {
 
 export function posterTexture() {
   return canvasTex(384, 512, (g, w, h) => {
-    g.fillStyle = '#23301e'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#0f3d3a'; g.fillRect(0, 0, w, h);
     g.strokeStyle = '#c9a35f'; g.lineWidth = 6; g.strokeRect(16, 16, w - 32, h - 32);
     g.fillStyle = '#f7e3ac'; g.textAlign = 'center';
     g.font = 'bold 46px Georgia';
@@ -306,7 +305,7 @@ export function clueNoteTexture() {
 
 export function rugTexture() {
   return canvasTex(512, 384, (g, w, h) => {
-    g.fillStyle = '#5c1f24'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#8c1a26'; g.fillRect(0, 0, w, h);
     g.strokeStyle = '#c9a35f'; g.lineWidth = 8; g.strokeRect(22, 22, w - 44, h - 44);
     g.lineWidth = 3; g.strokeRect(48, 48, w - 96, h - 96);
     g.save(); g.translate(w / 2, h / 2);
@@ -328,8 +327,8 @@ export function rugTexture() {
 export function vaultGlowTexture() {
   return canvasTex(512, 512, (g, w, h) => {
     const gr = g.createRadialGradient(w / 2, h * 0.62, 40, w / 2, h * 0.55, 340);
-    gr.addColorStop(0, '#ffe9a8'); gr.addColorStop(0.45, '#c9962e');
-    gr.addColorStop(0.8, '#6e4f10'); gr.addColorStop(1, '#2c1e08');
+    gr.addColorStop(0, '#fff6c8'); gr.addColorStop(0.45, '#f0b02a');
+    gr.addColorStop(0.8, '#8a5f10'); gr.addColorStop(1, '#33240a');
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
     for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++) {
       const x = 26 + c * 66, y = 30 + r * 62;

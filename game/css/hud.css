@@ -1,6 +1,6 @@
 /* VANISHING VAULT — riveted-metal HUD */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;overflow:hidden;background:#0b0705;font-family:Georgia,'Times New Roman',serif;color:#f3e5c3}
+html,body{width:100%;height:100%;overflow:hidden;background:#06181e;font-family:Georgia,'Times New Roman',serif;color:#f3e5c3}
 #scene3d{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
 #vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(0,0,0,.55) 100%);z-index:2}
 #alarmFlash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(255,30,20,.5) 100%);opacity:0;z-index:3;transition:opacity .15s}
@@ -8,8 +8,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b0705;font-family:
 .hidden{display:none!important}
 body.menuMode #hudTimer,body.menuMode #hudRoom,body.menuMode #hudLoot,body.menuMode #hudInventory,body.menuMode #hudActions{display:none}
 
-.plate{position:fixed;z-index:10;background:linear-gradient(165deg,#2b2118 0%,#171008 55%,#0f0a05 100%);
-  border:1px solid #8a6a35;border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,214,140,.25),inset 0 0 24px rgba(0,0,0,.6);
+.plate{position:fixed;z-index:10;background:linear-gradient(165deg,#14333d 0%,#0a2029 55%,#061418 100%);
+  border:1px solid #c9962e;border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,214,140,.3),inset 0 0 24px rgba(0,0,0,.55);
   padding:10px 14px}
 .plate::before,.plate::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#ffe9b0,#a87f3d 60%,#5c431c);box-shadow:0 1px 2px #000}
@@ -25,10 +25,16 @@ body.menuMode #hudTimer,body.menuMode #hudRoom,body.menuMode #hudLoot,body.menuM
 #alarmFill{height:100%;width:0%;background:linear-gradient(90deg,#e8b64c,#e07b2a 55%,#d92b1c);transition:width .4s}
 #alarmPct{font-size:12.5px;color:#e8d9b0}
 
-.hudTC{top:14px;left:50%;transform:translateX(-50%);text-align:center;padding:8px 30px 9px;white-space:nowrap}
-#proofStrip{font-size:12.5px;font-weight:700;letter-spacing:2.5px;color:#ffd977;margin-top:3px}
-#gameTitle{font-size:27px;font-weight:700;letter-spacing:6px;color:#f7e3ac;text-shadow:0 2px 6px #000}
-#roomBanner{font-size:12px;letter-spacing:2.6px;color:#cdb27c;margin-top:2px}
+.hudTC{top:12px;left:50%;transform:translateX(-50%);text-align:center;padding:7px 26px 8px;white-space:nowrap}
+#proofStrip{font-size:14.5px;font-weight:700;letter-spacing:2.2px;color:#ffd23e;margin-top:3px;text-shadow:0 0 12px rgba(255,190,40,.55),0 2px 4px #000}
+#gameTitle{font-size:28px;font-weight:700;letter-spacing:6px;color:#f7e3ac;text-shadow:0 2px 6px #000}
+#roomBanner{font-size:12px;letter-spacing:2.6px;color:#9fd8d2;margin-top:2px}
+#roomTrack{display:flex;gap:5px;justify-content:center;margin-top:6px}
+.pip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;letter-spacing:1.2px;padding:3px 9px;border:1px solid #5c6a5e;border-radius:20px;color:#7d8a84;background:rgba(0,0,0,.4)}
+.pip i{font-style:normal;font-size:11px}
+.pip.done{border-color:#2aff7a;color:#b8ffc8;background:rgba(16,90,44,.6)}
+.pip.now{border-color:#ffe9b0;color:#1c1206;font-weight:700;background:linear-gradient(180deg,#ffd968,#e8a81e);box-shadow:0 0 14px rgba(255,200,60,.75)}
+.pip.lock{opacity:.62}
 
 .hudTR{top:14px;right:14px;min-width:210px;text-align:right}
 #lootValue{font-size:38px;font-weight:700;color:#ffd968;line-height:1.05;text-shadow:0 2px 8px #000}
@@ -37,7 +43,7 @@ body.menuMode #hudTimer,body.menuMode #hudRoom,body.menuMode #hudLoot,body.menuM
 
 .hudBL{left:14px;bottom:14px}
 #inventorySlots{display:flex;gap:7px;margin-top:6px}
-.slot{width:66px;height:74px;border:1px solid #7a5c2a;border-radius:8px;background:linear-gradient(170deg,#241a10,#120b05);
+.slot{width:66px;height:74px;border:1px solid #a87f3d;border-radius:8px;background:linear-gradient(170deg,#12303a,#08181e);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:#f3e5c3;
   font-family:inherit;transition:transform .12s,border-color .12s}
 .slot:hover{border-color:#ffd968;transform:translateY(-2px)}
@@ -54,7 +60,7 @@ body.menuMode #hudTimer,body.menuMode #hudRoom,body.menuMode #hudLoot,body.menuM
 
 .hudBR{right:14px;bottom:14px;display:flex;gap:8px;padding:10px}
 .actionBtn{min-width:104px;padding:9px 10px 7px;border-radius:8px;cursor:pointer;font-family:inherit;color:#f3e5c3;
-  background:linear-gradient(180deg,#3d2c15,#211608);border:1px solid #a87f3d;box-shadow:inset 0 1px 0 rgba(255,214,140,.35),0 3px 8px rgba(0,0,0,.6);
+  background:linear-gradient(180deg,#1a4250,#0c242e);border:1px solid #c9962e;box-shadow:inset 0 1px 0 rgba(255,214,140,.35),0 3px 8px rgba(0,0,0,.6);
   display:flex;flex-direction:column;align-items:center;gap:1px;transition:filter .12s,transform .12s}
 .actionBtn:hover{filter:brightness(1.25);transform:translateY(-1px)}
 .actionBtn.slim{min-width:58px}
@@ -72,8 +78,8 @@ body.menuMode #hudTimer,body.menuMode #hudRoom,body.menuMode #hudLoot,body.menuM
 .objTag{color:#ffd968;letter-spacing:2px;font-size:11.5px;margin-right:10px}
 
 /* ===== modal panels (keypad / dials / pattern / notes / bounty) ===== */
-#modalWrap{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,3,1,.45);padding-bottom:104px}
-#modalPlate{position:relative;width:min(418px,94vw);max-height:calc(100vh - 128px);overflow:auto;padding:16px 20px 18px}
+#modalWrap{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,18,22,.42);padding-bottom:104px}
+#modalPlate{position:relative;width:min(390px,94vw);max-height:calc(100vh - 128px);overflow:auto;padding:14px 18px 16px;border:2px solid #ffd23e;box-shadow:0 0 28px rgba(255,190,40,.5),0 10px 30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,233,176,.5)}
 #modalHead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #6e5426;padding-bottom:8px;margin-bottom:12px}
 #modalTitle{font-size:19px;letter-spacing:2.4px;color:#ffd968;font-weight:700}
 #modalClose{background:#3d2c15;border:1px solid #a87f3d;color:#ffe9b0;width:32px;height:32px;border-radius:7px;cursor:pointer;font-size:15px}
@@ -175,7 +181,10 @@ body.menuMode #hudTimer,body.menuMode #hudRoom,body.menuMode #hudLoot,body.menuM
 
 /* ===== portrait phones: stack HUD, nothing overlaps ===== */
 @media (max-aspect-ratio:3/4){
-  .hudTC{display:none}
+  .hudTC{display:block;top:112px;padding:5px 8px}
+  #gameTitle,#roomBanner,#proofStrip{display:none}
+  #roomTrack{margin-top:0;gap:3px}
+  .pip{font-size:8.5px;letter-spacing:.5px;padding:2px 5px;gap:2px}.pip i{font-size:9px}
   .hudTL{top:10px;left:10px;min-width:150px;padding:8px 11px}
   #timerValue{font-size:30px}
   .hudTR{top:10px;right:10px;min-width:158px;padding:8px 11px}

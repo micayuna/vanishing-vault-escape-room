@@ -1,25 +1,24 @@
-// VANISHING VAULT — reusable 3D prop builders (Three.js, realistic PBR-ish
-// materials, no cartoon): the great steel vault door with brass wheel, the
+// VANISHING VAULT — reusable 3D prop builders, realistic PBR-ish.
 
 import * as THREE from 'three';
 import * as TX from './textures.js';
 
 export const MAT = {
-  steel:   new THREE.MeshStandardMaterial({ color: 0x4a4d52, metalness: 0.92, roughness: 0.34 }),
-  steelDark: new THREE.MeshStandardMaterial({ color: 0x2b2d31, metalness: 0.9, roughness: 0.42 }),
-  ironBlack: new THREE.MeshStandardMaterial({ color: 0x1d1a17, metalness: 0.75, roughness: 0.5 }),
-  brass:   new THREE.MeshStandardMaterial({ color: 0xc9962e, metalness: 1.0, roughness: 0.28 }),
-  brassOld: new THREE.MeshStandardMaterial({ color: 0x9a742f, metalness: 1.0, roughness: 0.42 }),
-  gold:    new THREE.MeshStandardMaterial({ color: 0xf2c14e, metalness: 1.0, roughness: 0.2, emissive: 0x3a2400 }),
-  marble:  new THREE.MeshStandardMaterial({ color: 0xbfae8e, metalness: 0.05, roughness: 0.32 }),
-  marbleDark: new THREE.MeshStandardMaterial({ color: 0x8a7a5f, metalness: 0.05, roughness: 0.4 }),
-  redLamp: new THREE.MeshStandardMaterial({ color: 0x8c1f12, emissive: 0xff2a14, emissiveIntensity: 0.4, roughness: 0.35 }),
-  greenLamp: new THREE.MeshStandardMaterial({ color: 0x1e5c2a, emissive: 0x2aff5a, emissiveIntensity: 0.25, roughness: 0.35 }),
+  steel:   new THREE.MeshStandardMaterial({ color: 0x64788a, metalness: 0.92, roughness: 0.3 }),
+  steelDark: new THREE.MeshStandardMaterial({ color: 0x2c3c4a, metalness: 0.9, roughness: 0.38 }),
+  ironBlack: new THREE.MeshStandardMaterial({ color: 0x161c20, metalness: 0.75, roughness: 0.5 }),
+  brass:   new THREE.MeshStandardMaterial({ color: 0xe0aa34, metalness: 1.0, roughness: 0.24, emissive: 0x2a1a00 }),
+  brassOld: new THREE.MeshStandardMaterial({ color: 0xb08834, metalness: 1.0, roughness: 0.38 }),
+  gold:    new THREE.MeshStandardMaterial({ color: 0xffc83e, metalness: 1.0, roughness: 0.18, emissive: 0x7a4d00 }),
+  marble:  new THREE.MeshStandardMaterial({ color: 0xdcd2ba, metalness: 0.05, roughness: 0.3 }),
+  marbleDark: new THREE.MeshStandardMaterial({ color: 0x54666e, metalness: 0.08, roughness: 0.4 }),
+  redLamp: new THREE.MeshStandardMaterial({ color: 0xa82312, emissive: 0xff2a14, emissiveIntensity: 1.0, roughness: 0.35 }),
+  greenLamp: new THREE.MeshStandardMaterial({ color: 0x1e7a34, emissive: 0x2aff5a, emissiveIntensity: 0.9, roughness: 0.35 }),
   glass:   new THREE.MeshPhysicalMaterial({ color: 0xbfe0e8, metalness: 0, roughness: 0.08, transparent: true, opacity: 0.28 }),
-  diamond: new THREE.MeshPhysicalMaterial({ color: 0xcfeaff, metalness: 0, roughness: 0.05, emissive: 0x2a4a66, transparent: true, opacity: 0.92 }),
+  diamond: new THREE.MeshPhysicalMaterial({ color: 0x35b6e8, metalness: 0, roughness: 0.05, emissive: 0x0a6a9a, emissiveIntensity: 1.4, transparent: true, opacity: 0.94 }),
   paper:   new THREE.MeshStandardMaterial({ color: 0xefe3c2, roughness: 0.9 }),
-  leather: new THREE.MeshStandardMaterial({ color: 0x5c2e1e, roughness: 0.75 }),
-  velvet:  new THREE.MeshStandardMaterial({ color: 0x4e1420, roughness: 0.95 }),
+  leather: new THREE.MeshStandardMaterial({ color: 0x6e3420, roughness: 0.75 }),
+  velvet:  new THREE.MeshStandardMaterial({ color: 0x7a1626, roughness: 0.95 }),
 };
 let woodMat = null, woodDarkMat = null;
 export function woodMaterial() {
@@ -76,10 +75,10 @@ export function buildMoneySack(scale = 1) {
   const tail = cyl(0.022, 0.03, 0.3, rope.material, 0.27, 0.82, 0.1, 8);
   tail.rotation.z = 0.5; g.add(tail);
   // banknotes spilling from the mouth
-  const noteMat = new THREE.MeshStandardMaterial({ map: noteTex, roughness: 0.85, side: THREE.DoubleSide });
-  for (let i = 0; i < 7; i++) {
+  const noteMat = new THREE.MeshStandardMaterial({ map: noteTex, color: 0x5f8a4f, roughness: 0.85, side: THREE.DoubleSide });
+  for (let i = 0; i < 5; i++) {
     const note = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.22), noteMat);
-    const a = i / 7 * Math.PI * 2;
+    const a = i / 5 * Math.PI * 2;
     note.position.set(Math.cos(a) * 0.09, 1.16 + (i % 3) * 0.03, Math.sin(a) * 0.09);
     note.rotation.set(-0.7 + (i % 3) * 0.22, a, 0.25);
     note.castShadow = true;
@@ -96,7 +95,7 @@ export function buildGoldBarStack(rows = 3) {
   for (let r = 0; r < rows; r++) {
     const n = rows - r;
     for (let i = 0; i < n; i++) {
-      const bar = box(0.42, 0.11, 0.2, MAT.gold, (i - (n - 1) / 2) * 0.46, 0.06 + r * 0.115, 0);
+      const bar = box(0.52, 0.13, 0.25, MAT.gold, (i - (n - 1) / 2) * 0.56, 0.07 + r * 0.135, 0);
       bar.rotation.y = (r % 2) * 0.12 - 0.06;
       g.add(bar);
     }
@@ -109,7 +108,7 @@ export function buildDiamondCluster() {
   const cushion = box(0.62, 0.1, 0.44, MAT.velvet, 0, 0.05, 0);
   g.add(cushion);
   [[-0.16, 0.16], [0.02, 0.22], [0.18, 0.15], [-0.05, 0.13]].forEach((p, i) => {
-    const d = new THREE.Mesh(new THREE.OctahedronGeometry(p[1] * 0.62), MAT.diamond);
+    const d = new THREE.Mesh(new THREE.OctahedronGeometry(p[1] * 0.66), MAT.diamond);
     d.position.set(p[0], 0.1 + p[1] * 0.5, (i % 2 ? 0.09 : -0.08));
     d.scale.y = 1.45; d.castShadow = true;
     g.add(d);
@@ -141,21 +140,21 @@ export function buildVaultDoor() {
   door.add(ring1, ring2);
   for (let i = 0; i < 12; i++) { // locking bolts around the rim
     const a = i / 12 * Math.PI * 2;
-    const bolt = cyl(0.075, 0.075, 0.16, MAT.brass, Math.cos(a) * 1.42, Math.sin(a) * 1.42, 0.14, 12);
+    const bolt = cyl(0.095, 0.095, 0.2, MAT.brass, Math.cos(a) * 1.42, Math.sin(a) * 1.42, 0.16, 12);
     bolt.rotation.x = Math.PI / 2;
     door.add(bolt);
   }
   // brass combination wheel with spokes
   const wheel = new THREE.Group();
   wheel.position.set(0, 0, 0.34);
-  wheel.add(torus(0.52, 0.05, MAT.brass));
+  wheel.add(torus(0.56, 0.062, MAT.brass));
   for (let i = 0; i < 6; i++) {
-    const spoke = cyl(0.032, 0.032, 0.98, MAT.brass, 0, 0, 0, 10);
+    const spoke = cyl(0.04, 0.04, 1.06, MAT.brass, 0, 0, 0, 10);
     spoke.rotation.z = i * Math.PI / 3;
     wheel.add(spoke);
     const a = i * Math.PI / 3;
     const grip = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 10), MAT.woodDark ?? woodDarkMaterial());
-    grip.position.set(Math.cos(a + Math.PI / 2) * 0.52, Math.sin(a + Math.PI / 2) * 0.52, 0.05);
+    grip.position.set(Math.cos(a + Math.PI / 2) * 0.56, Math.sin(a + Math.PI / 2) * 0.56, 0.05);
     grip.castShadow = true;
     wheel.add(grip);
   }
@@ -285,7 +284,7 @@ export function buildColumn(h = 4.6) {
 export function buildAlarmLamp() {
   const g = new THREE.Group();
   g.add(box(0.3, 0.1, 0.16, MAT.ironBlack, 0, 0.16, 0));
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.15, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), MAT.redLamp.clone());
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), MAT.redLamp.clone());
   dome.position.y = 0.02; dome.rotation.x = Math.PI; dome.castShadow = true;
   g.add(dome);
   g.add(cyl(0.16, 0.18, 0.07, MAT.steelDark, 0, 0.05, 0, 18));
@@ -310,24 +309,27 @@ export function buildLaserEmitter() {
   g.add(box(0.24, 0.34, 0.2, MAT.steelDark, 0, 0, 0));
   const eye = cyl(0.055, 0.07, 0.1, MAT.ironBlack, 0, 0.05, 0.12, 14);
   eye.rotation.x = Math.PI / 2; g.add(eye);
-  const lens = new THREE.Mesh(new THREE.CircleGeometry(0.04, 14),
-    new THREE.MeshStandardMaterial({ color: 0x330000, emissive: 0xff2010, emissiveIntensity: 2.2 }));
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(0.06, 14),
+    new THREE.MeshStandardMaterial({ color: 0x330000, emissive: 0xff2010, emissiveIntensity: 3.2 }));
   lens.position.set(0, 0.05, 0.175); g.add(lens);
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10),
+    new THREE.MeshBasicMaterial({ color: 0xff3020, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false }));
+  halo.position.set(0, 0.05, 0.19); g.add(halo);
   const led = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), MAT.redLamp.clone());
   led.position.set(0.07, -0.1, 0.11); g.add(led);
   g.userData = { lens, led };
   return g;
 }
 
-export function buildLaserBeam(from, to, color = 0xff2a18) {
+export function buildLaserBeam(from, to, color = 0xff1808) {
   const dir = new THREE.Vector3().subVectors(to, from);
   const len = dir.length();
-  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false });
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, len, 8), mat);
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.98, depthWrite: false });
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, len, 8), mat);
   beam.position.copy(from).addScaledVector(dir, 0.5);
   beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
-  const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, len, 8),
-    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, len, 8),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
   glow.position.copy(beam.position); glow.quaternion.copy(beam.quaternion);
   const g = new THREE.Group(); g.add(beam, glow);
   g.userData = { beam, glow };
@@ -337,15 +339,16 @@ export function buildLaserBeam(from, to, color = 0xff2a18) {
 // Three-dial combination safe (room 4 centrepiece)
 export function buildDialSafe() {
   const g = new THREE.Group();
-  g.add(box(2.5, 2.3, 0.9, MAT.steelDark, 0, 1.15, 0));
-  g.add(box(2.3, 2.1, 0.12, MAT.steel, 0, 1.15, 0.48));
+  const sm = new THREE.MeshStandardMaterial({ color: 0x47879a, metalness: 0.5, roughness: 0.4, emissive: 0x0b3038 });
+  g.add(box(2.5, 2.3, 0.9, sm, 0, 1.15, 0));
+  g.add(box(2.3, 2.1, 0.12, sm, 0, 1.15, 0.48));
   g.add(box(2.62, 0.16, 1.0, MAT.ironBlack, 0, 0.08, 0));
   const dials = [];
   [-0.72, 0, 0.72].forEach((x, i) => {
     const d = new THREE.Group(); d.position.set(x, 1.42, 0.56);
-    const disc = cyl(0.34, 0.34, 0.12, MAT.brass, 0, 0, 0, 32);
+    const disc = cyl(0.34, 0.34, 0.12, MAT.gold, 0, 0, 0, 32);
     disc.rotation.x = Math.PI / 2; d.add(disc);
-    d.add(torus(0.34, 0.035, MAT.brass, 0, 0, 0.05));
+    d.add(torus(0.34, 0.035, MAT.gold, 0, 0, 0.05));
     for (let k = 0; k < 12; k++) {
       const a = k / 12 * Math.PI * 2;
       d.add(box(0.025, 0.09, 0.03, MAT.ironBlack, Math.cos(a) * 0.29, Math.sin(a) * 0.29, 0.07, false))

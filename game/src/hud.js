@@ -1,5 +1,4 @@
-// VANISHING VAULT — HUD: timer/alarm plate, loot/bounty/rank plate, room
-// banner, 6-slot inventory, interaction prompt, objective bar and toasts.
+// VANISHING VAULT — HUD plates, inventory, prompt, objective, toasts.
 
 import { S } from './state.js';
 import { ROOMS, ITEMS, BOUNTY_TARGET, fmtMoney, fmtTime, rankForTotal } from './config.js';
@@ -31,6 +30,10 @@ export function refreshHud() {
   $('rankLine').textContent = 'RANK: ' + rankForTotal(projectedTotal());
   const room = ROOMS[S.roomIndex];
   $('roomBanner').textContent = room.banner;
+  document.querySelectorAll('#roomTrack .pip').forEach((p, i) => {
+    p.className = 'pip ' + (i < S.roomIndex ? 'done' : i === S.roomIndex ? 'now' : 'lock');
+    p.firstChild.textContent = i < S.roomIndex ? '✓' : i === S.roomIndex ? '🔑' : '🔒';
+  });
 }
 
 export function renderInventory(freshId = null) {

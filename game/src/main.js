@@ -1,5 +1,4 @@
-// VANISHING VAULT: Bounty Heist — entry point. Three.js scene with warm
-// realistic lighting (ACES, soft shadows, reflective marble, drifting
+// VANISHING VAULT: Bounty Heist — entry point (ACES, soft shadows).
 
 import * as THREE from 'three';
 import { S, resetRun, loadBest, saveBest, addLog } from './state.js';
@@ -22,23 +21,23 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false; // static sets: refresh on room change + 1s tick
 renderer.shadowMap.needsUpdate = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.34;
+renderer.toneMappingExposure = 1.4;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x140d07);
-scene.fog = new THREE.Fog(0x140d07, 16, 34);
+scene.background = new THREE.Color(0x07202a);
+scene.fog = new THREE.Fog(0x07202a, 15, 32);
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80);
 
-scene.add(new THREE.HemisphereLight(0xffe6c0, 0x2a1a0e, 1.28));
-const keyLight = new THREE.DirectionalLight(0xffd9a0, 3.1);
+scene.add(new THREE.HemisphereLight(0xbfe8e2, 0x1c2c26, 1.2));
+const keyLight = new THREE.DirectionalLight(0xffd9a0, 3.0);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(1024, 1024);
 keyLight.shadow.camera.left = -8; keyLight.shadow.camera.right = 8;
 keyLight.shadow.camera.top = 8; keyLight.shadow.camera.bottom = -4;
 keyLight.shadow.bias = -0.0004;
 scene.add(keyLight, keyLight.target);
-const fillLight = new THREE.PointLight(0xffb84d, 48, 22, 1.7);
+const fillLight = new THREE.PointLight(0x6fd4c8, 34, 22, 1.7);
 scene.add(fillLight);
 const rimLight = new THREE.PointLight(0xffe0b0, 16, 16, 1.8);
 scene.add(rimLight);
@@ -65,15 +64,16 @@ resize();
 applyQuality();
 
 /* ================= camera ================= */
-let camRoom = 0, mouseX = 0, mouseY = 0, shakeT = 0;
+let camRoom = 0, mouseX = 0, mouseY = 0, shakeT = 0, camOverride = null;
 const camPos = new THREE.Vector3(roomX(0), 2.8, 8.6);
 function cameraDistance() {
   return camera.aspect < 0.8 ? 10.6 : camera.aspect < 1.25 ? 10.2 : 8.6;
 }
 function updateCamera(dt, t) {
+  const ov = camOverride && camera.aspect >= 1 ? camOverride : null;
   const tx = roomX(camRoom) + mouseX * 0.85;
-  const ty = (camera.aspect < 0.8 ? 2.45 : 2.8) - mouseY * 0.45 + Math.sin(t * 0.5) * 0.03;
-  const tz = cameraDistance();
+  const ty = (ov ? ov.y : camera.aspect < 0.8 ? 2.45 : 2.8) - mouseY * 0.45 + Math.sin(t * 0.5) * 0.03;
+  const tz = ov ? ov.z : cameraDistance();
   const k = 1 - Math.pow(0.0015, dt);
   camPos.x += (tx - camPos.x) * k;
   camPos.y += (ty - camPos.y) * k;
@@ -84,7 +84,7 @@ function updateCamera(dt, t) {
     camera.position.x += (Math.random() - 0.5) * 0.09;
     camera.position.y += (Math.random() - 0.5) * 0.07;
   }
-  camera.lookAt(roomX(camRoom) + mouseX * 0.35, 2.0 - mouseY * 0.2, -1.2);
+  camera.lookAt(roomX(camRoom) + mouseX * 0.35, (ov ? ov.look : 2.0) - mouseY * 0.2, -1.2);
   keyLight.position.set(roomX(camRoom) + 4.5, 6.5, 5.5);
   keyLight.target.position.set(roomX(camRoom), 1.4, -1.5);
   fillLight.position.set(roomX(camRoom) - 3.5, 3.6, 3.2);
@@ -332,12 +332,13 @@ function animate() {
     }
   });
   // alarm lamps throb with the alarm level
-  const throb = 0.35 + (S.alarm / 100) * (1.6 + Math.sin(t * 7) * 1.1);
-  refs.alarmLamps.forEach(m => { m.emissiveIntensity = Math.max(0.25, throb); });
+  const throb = 0.85 + (S.alarm / 100) * (2.2 + Math.sin(t * 7) * 1.4);
+  refs.alarmLamps.forEach(m => { m.emissiveIntensity = Math.max(0.6, throb); });
+  if (refs.spillLoot) refs.spillLoot.visible = !!(S.flags.vaultOpen || S.shotMode === 'cover' || S.shotMode === 'menu');
   // laser flicker
   refs.lasers.forEach((beam, i) => {
     if (beam.visible) beam.userData.beam.material.opacity =
-      Math.max(0.35, 0.72 + Math.sin(t * 26 + i * 2.1) * 0.16);
+      Math.max(0.55, 0.92 + Math.sin(t * 26 + i * 2.1) * 0.14);
   });
   dust.rotation.y = t * 0.004;
   dust.position.y = Math.sin(t * 0.22) * 0.08;
@@ -349,6 +350,7 @@ function animate() {
    Each ?shot= state is reachable through real gameplay: inventory,
    alarm, timer and loot match the progress that produces the frame. */
 function applyShotMode(name) {
+  camOverride = null;
   resetRun('normal');
   S.screen = 'playing';
   $('menuScreen').classList.add('hidden');
@@ -359,19 +361,21 @@ function applyShotMode(name) {
       document.body.classList.add('menuMode');
       $('menuScreen').classList.remove('hidden');
       S.roomIndex = 4; camRoom = 4; camPos.x = roomX(4);
-      refs.vaultHinge.rotation.y = -1.15;
-      refs.goldLight.intensity = 55;
+      camOverride = { z: 7.0, y: 2.35, look: 2.1 };
+      refs.vaultHinge.rotation.y = -0.8;
+      refs.goldLight.intensity = 75;
       S.loot = 48250; S.alarm = 38; S.timeLeft = 273;
       S.inventory = ['brassKey', 'ledger', 'sensorCard', 'crank', 'steelKey'];
     },
     cover() {
       S.roomIndex = 4; camRoom = 4; camPos.x = roomX(4);
+      camOverride = { z: 7.0, y: 2.35, look: 2.1 };
       Object.assign(F, { brassInserted: true, steelInserted: true, vaultOpen: true, took_lootSack: true });
-      refs.vaultHinge.rotation.y = -1.18;
-      refs.goldLight.intensity = 60;
+      refs.vaultHinge.rotation.y = -0.8;
+      refs.goldLight.intensity = 80;
       ['brassLock', 'steelLock', 'lever', 'vaultDoor'].forEach(id => hotspots.get(id).enabled = false);
       ['lootGold', 'lootDiamonds', 'collect5'].forEach(id => hotspots.get(id).enabled = true);
-      if (refs.escapeSign) refs.escapeSign.emissiveIntensity = 1.6;
+      if (refs.escapeSign) refs.escapeSign.emissiveIntensity = 2.4;
       S.inventory = ['ledger', 'sensorCard', 'cipherNote', 'crank', 'lootSack'];
       S.loot = 48250; S.alarm = 38; S.timeLeft = 273; S.collectibles = 4;
       hud.setObjective('Grab the gold bars and diamonds — then escape through the hatch →');
